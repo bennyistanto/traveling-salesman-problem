@@ -1,0 +1,344 @@
+# Bab 4, edisi Bahasa Indonesia. Build: python tools/i18n.py build 4
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch04.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 4
+source: en/04-scoreboard.ipynb
+comments:
+  "# before numpy is imported (ledger L3)": "# sebelum numpy diimpor (ledger L3)"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Root repositori, baik notebook dijalankan dari en/, id/, maupun dari root itu sendiri"
+  "\"\"\"A new session in the tutorial database. Used with `with`, it saves its changes when the block ends.\"\"\"": "\"\"\"Sesi baru di basis data tutorial. Jika dipakai dengan `with`, perubahannya disimpan saat blok berakhir.\"\"\""
+  "\"\"\"Run one query and return its rows as a table.\"\"\"": "\"\"\"Jalankan satu kueri dan kembalikan baris-barisnya sebagai tabel.\"\"\""
+  "-- one cafe per node": "-- satu kafe per simpul"
+  "\"\"\"The exact best loop from stop 0 (Held-Karp, Chapter 1). cost[i, j] is the cost from stop i to stop j.\"\"\"": "\"\"\"Putaran terbaik eksak dari perhentian 0 (Held-Karp, Bab 1). cost[i, j] adalah biaya dari perhentian i ke j.\"\"\""
+  "# the stops other than stop 0 are the digits 0 to n - 1": "# perhentian selain perhentian 0 adalah digit 0 sampai n - 1"
+  "# every set of visited stops": "# setiap himpunan perhentian yang sudah dikunjungi"
+  "# how many stops are in it": "# banyaknya perhentian di dalamnya"
+  "# cheapest route for each set and last stop": "# rute termurah untuk setiap himpunan dan perhentian terakhir"
+  "# the stop that this route visited before the last one": "# perhentian yang dikunjungi rute ini sebelum yang terakhir"
+  "# every stop visited: go back to stop 0, then read the route from its end to its start": "# semua sudah dikunjungi: kembali ke perhentian 0, lalu baca rutenya dari akhir ke awal"
+  "# one array per goal: cost[goal][draw, i, j]": "# satu larik per tujuan: cost[goal][draw, i, j]"
+  "\"\"\"Grow a loop like v.net.salesman in GRASS (Chapter 3).\"\"\"": "\"\"\"Tumbuhkan putaran seperti v.net.salesman di GRASS (Bab 3).\"\"\""
+  "# the two stops farthest apart": "# dua perhentian yang paling berjauhan"
+  "# the stop farthest from the loop": "# perhentian yang paling jauh dari putaran"
+  "# where does it add the least?": "# di mana tambahannya paling kecil?"
+  "\"\"\"From stop 0, always go to the nearest stop that is left.\"\"\"": "\"\"\"Dari perhentian 0, selalu pergi ke perhentian terdekat yang tersisa.\"\"\""
+  "-- row 16 is the return": "-- baris 16 adalah perjalanan pulang"
+  "# one column per method, one row per goal and draw": "# satu kolom per metode, satu baris per tujuan dan undian"
+  "# percent over the exact best tour of the same draw": "# persen di atas rute terbaik eksak dari undian yang sama"
+  "\"\"\"Percent over the exact best tour, for the two hundred random draws.\"\"\"": "\"\"\"Persen di atas rute terbaik eksak, untuk dua ratus undian acak.\"\"\""
+  "#| fig-alt: \"Two dot plots, by distance and by time. Each of seven methods has a row with one dot per random set. The best of 20 answers of pgr_TSP lies closest to zero. Nearest next is far to the right of all others.\"": "#| fig-alt: \"Dua diagram titik, menurut jarak dan menurut waktu. Setiap metode dari ketujuh metode memiliki satu baris dengan satu titik per kumpulan acak. Jawaban terbaik dari 20 jawaban pgr_TSP paling dekat ke nol. Metode kafe terdekat berada jauh di kanan semua yang lain.\""
+  "\"\"\"On how many of the random sets is method a better than method b?\"\"\"": "\"\"\"Pada berapa kumpulan acak metode a lebih baik daripada metode b?\"\"\""
+  "# add the score of each tour: percent over the exact best of its draw and goal": "# tambahkan nilai setiap rute: persen di atas yang terbaik eksak untuk undian dan tujuannya"
+  "#| fig-alt: \"Two maps of the fifteen cafes joined by straight lines. The nearest-next loop on the left crosses itself at the points marked with circles. The best loop on the right has no crossing.\"": "#| fig-alt: \"Dua peta lima belas kafe yang dihubungkan garis lurus. Putaran metode kafe terdekat di kiri memotong dirinya sendiri di titik-titik yang dilingkari. Putaran terbaik di kanan tidak memiliki perpotongan.\""
+  "# legs that only share a stop do not count": "# etape yang hanya berbagi satu perhentian tidak dihitung"
+  "# every tour was scored": "# setiap rute sudah dinilai"
+  "# nothing beats the exact loops": "# tidak ada yang mengalahkan putaran eksak"
+  "# the best loop never crosses itself": "# putaran terbaik tidak memotong dirinya sendiri"
+  "# and a loop that does is never the best": "# yang memotong dirinya bukan yang terbaik"
+  "# the author's results": "# hasil penulis"
+cells:
+  - n: 0
+    en: "1271fe38002e"
+    id: |-
+      ---
+      title: "Bab 4: Seberapa baik rute Anda?"
+      glance:
+        build: "papan skor untuk tujuh cara merencanakan rute, masing-masing dicoba pada dua ratus kumpulan kafe acak"
+        needs: "Bab 1 dan 2 selesai, di basis data yang sama. Bab 3 berguna tetapi tidak wajib"
+        time: "sekitar dua menit"
+        level: "sedikit Python (NumPy, pandas) dan SQL"
+      ---
+  - n: 1
+    en: "2e0fc139b602"
+    id: |-
+      # Bab 4: Seberapa baik rute Anda?
+
+      Solver selalu mengembalikan sebuah rute, dan di peta sebagian besar rute terlihat masuk akal. Bab 2 dan 3 menilai beberapa di
+      antaranya terhadap rute terbaik eksak, tetapi hanya untuk satu kumpulan lima belas kafe. Mungkin saja kafe-kafe itu kebetulan
+      menguntungkan satu metode dan merugikan metode lain.
+
+      Karena itu bab ini mengulang perbandingannya pada dua ratus kumpulan acak yang masing-masing berisi lima belas kafe. Setiap metode
+      mendapat kumpulan yang sama dan biaya yang sama, dan setiap rute diukur terhadap rute terbaik eksak untuk kumpulannya. Di akhir
+      bab ada pemeriksaan yang sama sekali tidak membutuhkan rute terbaik: PostGIS melihat gambarnya dan menyatakan bahwa beberapa rute
+      tidak mungkin yang terbaik.
+  - n: 2
+    en: "5fecf276d878"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/draw-plan-measure.svg" alt="Kiri: sekumpulan titik, beberapa di antaranya gelap. Panah mengarah ke tiga kumpulan kecil yang masing-masing memiliki putaran. Dari setiap kumpulan sebuah panah mengarah ke tiga batang dengan panjang berbeda, diukur dari satu garis putus-putus." width="100%">
+      <figcaption>Percobaannya: undi kafe secara acak, rencanakan rute dengan setiap metode, dan ukur seberapa jauh panjangnya melebihi rute terbaik (garis putus-putus).</figcaption>
+      </figure>
+  - n: 3
+    en: "255f23c9822e"
+    id: |-
+      **Tujuan pembelajaran.** Di akhir bab ini Anda akan mampu:
+
+      - menilai rute dengan adil: perhentian yang sama, biaya yang sama, arah yang lebih baik dari keduanya;
+      - melaporkan hasil yang umum dan hasil yang buruk, bukan satu contoh saja;
+      - membedakan selisih yang nyata antara dua metode dari kebetulan dalam undian;
+      - memakai `ST_IsSimple` untuk menemukan rute garis lurus yang tidak mungkin terbaik, dan menjelaskan mengapa cara itu tidak
+        berlaku untuk rute jalan;
+      - menyebutkan jalan pintas mana yang hanya merugikan sedikit dan mana yang merugikan banyak.
+  - n: 4
+    en: "a51c879ab5fa"
+    id: |-
+      ## 1. Persiapan
+
+      Sel ini terhubung ke basis data dari bab-bab sebelumnya dan memeriksa bahwa jaringan dari Bab 2 ada di sana.
+  - n: 6
+    en: "62ba48dd3a1f"
+    id: |-
+      ## 2. Dua ratus kumpulan kafe
+
+      ### Sumber undian
+
+      Kumpulan acaknya harus menyerupai perjalanan yang nyata, jadi kafenya diundi dari tempat yang nyata.
+      `sample-data/cafe-pool.csv` memuat posisi setiap kafe bernama yang dikenal OpenStreetMap di wilayah jalan kita (ledger L18).
+      Setiap kafe dihubungkan ke simpul jaringan terdekatnya, seperti di Bab 2. Jika beberapa kafe berbagi satu simpul, misalnya yang
+      berada di satu pusat perbelanjaan, hanya satu yang dipertahankan, karena perjalanan dari sebuah simpul ke simpul itu sendiri
+      bukanlah perjalanan.
+  - n: 8
+    en: "ba70d671c8ff"
+    id: |-
+      ### Undian
+
+      Satu **undian** adalah satu kumpulan acak berisi lima belas kafe. Kueri mengurutkan semua kafe menurut `md5()`, yang mengacak teks
+      dengan cara yang tetap, dan mengambil lima belas yang pertama. Hasilnya terlihat acak, tetapi di komputer Anda kafe yang terundi
+      sama dengan di halaman ini.
+
+      Undian 0 istimewa: isinya lima belas kafe dari bab-bab sebelumnya. Kafe-kafe itu melalui langkah yang persis sama dengan kumpulan
+      acak, sehingga kita dapat memeriksa kode baru terhadap hasil yang sudah kita ketahui, dan di akhir melihat apakah kafe-kafe itu
+      merupakan kumpulan yang umum.
+  - n: 10
+    en: "b12c1a68f447"
+    id: |-
+      ### Biaya
+
+      Setiap metode dicoba dengan tiga **tujuan**: putaran terpendek menurut jarak di jalan (`distance`), putaran tercepat menurut waktu
+      (`time`), dan putaran terpendek dalam garis lurus (`straight line`), seperti di Bab 1.
+
+      Tabel `trip` memuat biaya antara setiap pasang kafe dalam sumber undian. `cost` mematuhi jalan satu arah. `cost_both` berlaku untuk
+      kota yang disederhanakan, tempat setiap jalan boleh dilalui ke dua arah, dibulatkan ke meter atau detik, karena itulah yang diberikan
+      Bab 2 kepada `pgr_TSP`. Dalam garis lurus, keduanya sama.
+
+      Setelah itu `draw_leg` mengambil perjalanan untuk setiap undian. Tabel ini adalah `road_leg` dari Bab 2 dengan dua kolom tambahan di
+      depan, `draw` dan `goal`.
+
+      **Sel lambat**: kurang dari satu menit. Sel ini empat kali mencari rute termurah antara semua pasang kafe.
+  - n: 12
+    en: "807d68a90f24"
+    id: |-
+      Setiap undian memiliki 15 x 14 = 210 perjalanan per tujuan, dan ada 201 undian. Jaraknya dalam meter dan waktunya dalam detik.
+
+      ## 3. Tujuh cara merencanakan rute
+
+      ### Rute terbaik eksak, dengan NumPy
+
+      Kueri dari Bab 1 membutuhkan sekitar satu detik untuk lima belas perhentian. Sekarang kita membutuhkan seribu rute eksak, jadi
+      fungsi ini melakukan hal yang sama dengan NumPy. Gagasannya tidak berubah: untuk setiap himpunan perhentian yang sudah dikunjungi dan
+      setiap perhentian terakhir, pertahankan hanya rute termurah. Himpunannya lagi-lagi berupa angka dengan satu digit biner per perhentian.
+      NumPy lebih cepat di sini karena mengisi sebuah tabel angka di memori, sedangkan kueri SQL harus mengurutkan baris.
+  - n: 14
+    en: "c38420778579"
+    id: |-
+      Keduanya menghasilkan rute yang ditemukan kueri SQL di Bab 2. Kami juga menjalankan kueri itu pada dua puluh undian acak pertama,
+      menurut jarak dan menurut waktu, dan keempat puluh biayanya sama (ledger L19).
+
+      ### Dua metode yang membentuk putaran sedikit demi sedikit
+
+      Fungsi berikut adalah farthest insertion dari Bab 3, metode milik GRASS. Di sana fungsi itu memberi rute yang sama dengan
+      `v.net.salesman`. Untuk memastikannya, kami menjalankan GRASS sendiri pada sepuluh undian acak, menurut jarak dan menurut waktu.
+      Biaya kedua puluh rutenya sama dengan biaya rute dari fungsi ini. Delapan belas sama perhentian demi perhentian, dan pada dua rute
+      lainnya sepasang perhentian yang berurutan bertukar tempat, tanpa menambah biaya (ledger L20). Jadi papan skor dapat memakai fungsi
+      ini sebagai pengganti GRASS.
+
+      Metode yang lain adalah yang dilakukan banyak orang tanpa komputer: dari setiap kafe, pergi ke kafe **terdekat** yang belum
+      dikunjungi.
+  - n: 16
+    en: "07827b73685c"
+    id: |-
+      ### Selesaikan semuanya
+
+      Setiap jawaban masuk ke satu tabel, `draw_tour`. Rute eksak dipakai dengan tiga cara:
+
+      - `exact best`: dengan biaya sebenarnya untuk tujuan itu. Inilah tolok ukur untuk semua yang lain.
+      - `one-way ignored`: eksak untuk kota yang disederhanakan, tempat setiap jalan berlaku dua arah.
+      - `straight lines`: eksak dalam garis lurus, seperti di Bab 1, lalu dijalani di jalan.
+  - n: 18
+    en: "4839b3755136"
+    id: |-
+      `pgr_TSP` berjalan di basis data. Bab 2 menunjukkan bahwa jawabannya bergantung pada penomoran perhentian, jadi `pgr_TSP` mendapat
+      dua puluh percobaan per undian. Percobaan 1 mempertahankan urutan perhentian saat diundi. Sembilan belas lainnya mengacaknya.
+      Seperti di Bab 2, metode ini bekerja pada `cost_both` dan jawabannya dinilai dengan biaya sebenarnya.
+  - n: 20
+    en: "cbeb4bfa10a1"
+    id: |-
+      ## 4. Satu tolok ukur untuk setiap rute
+
+      Satu kueri menilai setiap rute. Kueri ini berasal dari Bab 2, dengan tambahan undian dan tujuan: kueri mencari biaya setiap etape
+      dalam biaya sebenarnya, sekali seperti urutan yang tertulis dan sekali mundur.
+
+      Setiap rute dihitung dalam **arahnya yang lebih baik**. Mencoba keduanya tidak memerlukan usaha, jadi tidak adil menghukum sebuah
+      metode karena pilihan yang dapat Anda perbaiki tanpa biaya. Kerugian akibat arah yang salah mendapat barisnya sendiri: putaran
+      terbaik eksak, dijalani ke arah sebaliknya.
+  - n: 22
+    en: "d79714dc18a7"
+    id: |-
+      Setiap angka menyatakan berapa persen sebuah rute lebih panjang daripada rute terbaik yang mungkin untuk undian itu. Kolom 0 memuat
+      lima belas kafe kita, dan angkanya adalah angka dari Bab 2 dan 3. Kolom-kolom lain adalah kumpulan acak, dan kolom-kolom itu saja
+      sudah tidak sepakat tentang metode mana yang lebih baik.
+  - n: 23
+    en: "ce6179b08567"
+    id: |-
+      ## 5. Papan skor
+
+      Satu angka per metode menyembunyikan terlalu banyak, jadi tabel ini memberi tiga. `median` adalah hasil yang umum: setengah dari
+      kumpulan lebih baik dan setengahnya lebih buruk. `one_in_ten` adalah hari yang buruk: satu dari sepuluh kumpulan lebih buruk daripada
+      ini. `worst` adalah yang terburuk dari dua ratus kumpulan. `found_best` adalah persentase kumpulan yang putaran terbaik eksaknya
+      ditemukan oleh metode itu. Kolom terakhir berlaku untuk lima belas kafe kita, yang tidak termasuk dalam kolom-kolom lain.
+  - n: 27
+    en: "8f5c0f9c54ba"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Mulailah dari baris paling bawah. Pergi ke kafe terdekat berikutnya terasa masuk akal, tetapi ternyata
+      jauh lebih buruk daripada semua rencana lain. Cara ini mengambil perhentian yang mudah lebih dulu dan menanggung akibatnya di akhir,
+      ketika perhentian yang tersisa saling berjauhan.
+
+      Lalu cari baris putaran terbaik yang dijalani ke arah yang salah. Kerugian umumnya lebih besar daripada kerugian satu jawaban
+      `pgr_TSP`, dan menurut jarak sekitar tiga kali kerugian garis lurus. Selain untuk metode kafe terdekat, **memeriksa arah lebih penting
+      daripada memilih metode**, dan gratis.
+
+      Terakhir, tanda belah ketupat. Lima belas kafe kita bukan kumpulan yang umum. Farthest insertion menemukan putaran terbaik untuk
+      kafe-kafe itu, yang hanya terjadi pada sekitar satu dari tiga kumpulan. Jawaban tunggal `pgr_TSP` meleset lebih dari dua kali lipat
+      dibandingkan biasanya. Andai kita berhenti setelah Bab 3, kita akan memuji satu program dan menyalahkan yang lain untuk sesuatu yang
+      sebagian besar hanyalah kebetulan dalam undian.
+  - n: 28
+    en: "711df666acec"
+    id: |-
+      ### Apakah selisihnya kebetulan?
+
+      Dua ratus kumpulan adalah sampel. Dua ratus kumpulan lain akan memberi median yang sedikit berbeda. Cara sederhana untuk melihat
+      seberapa besar bedanya adalah membagi kumpulan menjadi dua paruh dan menghitung setiap median dua kali.
+  - n: 30
+    en: "5781e79f971d"
+    id: |-
+      Sebagian besar median bergeser beberapa persepuluh poin persentase. Selisih antara tiga metode teratas di beberapa tempat lebih kecil
+      daripada itu, jadi dua ratus kumpulan hanya pas-pasan untuk mengurutkannya. Selisih besar di bawahnya dapat dipercaya. Kami juga
+      menjalankan lima kelompok tambahan yang masing-masing berisi dua ratus kumpulan, menurut jarak dan menurut waktu. Urutan ketujuh
+      metode menurut mediannya selalu sama (ledger L21).
+
+      Jika dua metode berdekatan, bandingkan keduanya kumpulan demi kumpulan, karena keduanya harus mengunjungi kafe yang sama.
+  - n: 32
+    en: "c80be3163b13"
+    id: |-
+      Dua baris pertama membandingkan gagasan paling sederhana dengan fungsi rute yang sesungguhnya. Menurut jarak, putaran garis lurus dari
+      Bab 1 menang sekitar dua kali lebih sering daripada kalah melawan satu jawaban `pgr_TSP`. Menurut waktu, keduanya seimbang, karena
+      garis lurus tidak tahu apa-apa tentang jalan yang cepat dan lambat. Sebuah metode dapat lebih baik menurut median tetapi tetap kalah
+      pada banyak kumpulan, jadi hasil dari satu contoh tidak banyak artinya.
+
+      **Apakah ini bergantung pada lima belas perhentian?** Kami mengulang perbandingan menurut jarak dengan 8, 10, 12, 17, dan 19
+      perhentian (ledger L23). Dengan perhentian yang lebih sedikit, setiap metode terlihat lebih baik: dengan 8 perhentian, farthest
+      insertion dan dua puluh jawaban `pgr_TSP` biasanya menemukan putaran terbaik. Urutan metodenya tetap sama, kecuali satu kasus: dengan
+      10 perhentian, satu jawaban `pgr_TSP` sedikit lebih baik daripada garis lurus.
+  - n: 33
+    en: "c51bc4f1487c"
+    id: |-
+      ## 6. Pemeriksaan tanpa jawaban
+
+      Semua ini membutuhkan rute terbaik eksak. Dengan lima puluh perhentian, Anda tidak memilikinya. Masih adakah yang dapat Anda periksa?
+
+      Untuk rute garis lurus, ada. **Putaran terbaik tidak pernah memotong dirinya sendiri.** Misalkan dua etapenya berpotongan, A ke B dan
+      C ke D. Gantilah keduanya dengan A ke C dan B ke D, lalu jalani bagian di antaranya ke arah sebaliknya. Hasilnya tetap satu putaran
+      melalui semua perhentian, dan lebih pendek: kedua etape yang berpotongan adalah diagonal sebuah segi empat, dan jumlah kedua diagonal
+      selalu lebih panjang daripada jumlah dua sisi yang berhadapan. Jadi putaran tadi bukan yang terbaik.
+  - n: 34
+    en: "532891faf72e"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/uncross.svg" alt="Kiri: etape A ke B dan C ke D berpotongan, dan garis putus-putus menghubungkan B ke C dan D ke A. Kanan: etape A ke C dan B ke D menggantikannya, dan tidak ada yang berpotongan." width="100%">
+      <figcaption>Dua etape yang berpotongan selalu dapat diganti dengan dua etape yang lebih pendek. Bagian putaran yang putus-putus tetap seperti semula.</figcaption>
+      </figure>
+  - n: 35
+    en: "d8701b0773c6"
+    id: |-
+      PostGIS memiliki fungsi untuk mencari hal ini. `ST_IsSimple` bernilai benar jika sebuah garis tidak melewati titik yang sama dua kali,
+      selain di kedua ujungnya (ledger L24). Kueri berikut menggambar setiap putaran sebagai satu garis tertutup, lalu memeriksanya.
+  - n: 37
+    en: "d1c174205b33"
+    id: |-
+      Tidak ada putaran eksak yang memotong dirinya sendiri, sesuai dengan penalaran di atas. Hampir semua putaran dari aturan kafe terdekat
+      memotong dirinya sendiri. Tabel berikut mengambil enam ratus putaran dari tiga metode lainnya dan menanyakan seberapa berguna
+      pemeriksaan ini.
+  - n: 40
+    en: "4dfdea774b94"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Putaran yang memotong dirinya sendiri tidak pernah menjadi yang terbaik, dan biasanya buruk. Namun
+      pemeriksaan ini hanya berlaku ke satu arah. Sebagian besar putaran yang lolos juga bukan yang terbaik, dan yang terburuk di antaranya
+      masih jauh dari yang terbaik. Perlakukan seperti pemeriksa ejaan: alat itu menemukan kesalahan tertentu, dan hasil yang bersih tidak
+      membuat tulisannya bagus.
+
+      ### Di jalan, cara ini tidak berlaku
+
+      Penalaran itu membutuhkan garis lurus. Jalan berbelok, berbagi jembatan, dan ada yang satu arah, sehingga dua etape yang berpotongan di
+      atas kertas bisa saja merupakan pilihan yang tepat. Berikut ini putaran-putaran terbaik eksak menurut jalan, digambar dengan garis lurus
+      antarperhentian:
+  - n: 42
+    en: "38e10c66cba1"
+    id: |-
+      Jadi jangan meluruskan rute jalan hanya karena terlihat berantakan di peta. Rute itu dapat terlihat berantakan dan tetap yang terbaik.
+  - n: 43
+    en: "edb5ae1bc835"
+    id: |-
+      ## 7. Pelajaran yang dapat diambil
+
+      Persentase sulit dibayangkan. Tabel berikut mengubahnya menjadi kilometer dan menit pada kumpulan yang umum.
+  - n: 45
+    en: "00b0222bf94b"
+    id: |-
+      Untuk rute seukuran ini di jalan-jalan ini:
+
+      1. **Jangan sekadar pergi ke perhentian terdekat.** Semua metode lain lebih baik, dan selisihnya besar.
+      2. **Nilai kedua arah.** Arah yang salah lebih merugikan daripada selisih antara dua metode mana pun dari lima metode pertama di tabel.
+      3. **Tanyai solver hampiran berkali-kali** dan pilih jawaban terbaik menurut biaya sebenarnya. Dua puluh jawaban `pgr_TSP` lebih dekat
+         ke putaran terbaik daripada metode lain mana pun di sini.
+      4. **Jika Anda hanya dapat bertanya sekali,** farthest insertion dengan biaya satu arah (`v.net.salesman`) adalah pilihan yang aman.
+         Hasil terburuknya paling kecil dari ketujuh metode, menurut jarak dan menurut waktu.
+      5. **Garis lurus adalah tebakan pertama yang lumayan** menurut jarak, dan lebih lemah menurut waktu.
+
+      Ini hasil untuk lima belas kafe di satu kota, dengan kecepatan yang diasumsikan di Bab 2. Kota lain, atau lima puluh perhentian, dapat
+      memberi urutan yang berbeda. Yang dapat Anda bawa adalah metode bab ini: undi banyak kumpulan, pakai tolok ukur yang sama, dan lihat
+      juga hari-hari buruknya.
+  - n: 46
+    en: "55cca6d13b66"
+    id: |-
+      ### Coba sendiri
+
+      - Ubah `'-'` di dalam `md5()` di bagian 2 menjadi teks lain, misalnya `'-mine-'`, lalu jalankan notebook lagi. Anda mendapat dua ratus
+        kumpulan baru. Angka mana di papan skor yang berubah, dan mana yang tetap?
+      - Beri `pgr_TSP` lima puluh percobaan sebagai ganti dua puluh. Seberapa jauh jawaban terbaiknya masih membaik?
+      - Tulis fungsi yang mengambil sebuah putaran garis lurus, menemukan dua etape yang berpotongan, menguraikannya, dan mengulang sampai
+        `ST_IsSimple` bernilai benar. Seberapa jauh hasil akhirnya dari putaran terbaik?
+  - n: 47
+    en: "01b61b5b579e"
+    id: |-
+      ## Checkpoint
+
+      Sel ini berhenti dengan pesan kesalahan jika hasilnya tidak sesuai dengan yang diharapkan bab ini. Jika Anda mengubah undiannya, tiga
+      baris terakhir tidak akan cocok.
+  - n: 49
+    en: "4db95d15d0cd"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Perbaikan |
+      |---|---|---|
+      | `relation "stop_node" does not exist` | Bab 2 belum dijalankan di basis data ini | Jalankan Bab 1 dan 2 lebih dulu |
+      | `draw_leg` memiliki terlalu sedikit baris | Sebuah kafe dalam sumber undian tidak memiliki rute ke kafe lain | Jalankan lagi bagian 2 dari Bab 2 sampai selesai; bagian itu hanya mempertahankan bagian jaringan yang terhubung |
+      | Matriks biaya membutuhkan waktu bermenit-menit | Memori server sedikit, atau server sedang mengerjakan hal lain | Biarkan selesai satu kali. Tabel `trip` tetap ada di basis data |
+      | Mediannya sedikit berbeda dari halaman ini | Anda memakai versi pgRouting lain, atau jalan lain | Wajar. Bandingkan urutan metodenya, bukan angka di belakang koma |
+  - n: 50
+    en: "7a00af691b34"
+    id: |-
+      ## Selanjutnya
+
+      Kafe-kafe itu untuk bersenang-senang. [Bab 5](05-puskesmas-day.ipynb) merencanakan satu hari kerja: seorang teknisi, dua puluh
+      puskesmas, dan pertanyaan apakah semuanya dapat selesai sebelum sore berakhir.

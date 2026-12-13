@@ -1,0 +1,281 @@
+# Bab 3, edisi Bahasa Indonesia. Build: python tools/i18n.py build 3
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch03.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 3
+source: en/03-grass-network.ipynb
+comments:
+  "# before numpy is imported (ledger L3)": "# sebelum numpy diimpor (ledger L3)"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Root repositori, baik notebook dijalankan dari en/, id/, maupun dari root itu sendiri"
+  "\"\"\"A new session in the tutorial database. Used with `with`, it saves its changes when the block ends.\"\"\"": "\"\"\"Sesi baru di basis data tutorial. Jika dipakai dengan `with`, perubahannya disimpan saat blok berakhir.\"\"\""
+  "\"\"\"Run one query and return its rows as a table.\"\"\"": "\"\"\"Jalankan satu kueri dan kembalikan baris-barisnya sebagai tabel.\"\"\""
+  "# the cost of every trip between two stops on real roads, from Chapter 2": "# biaya setiap perjalanan antara dua perhentian di jalan sebenarnya, dari Bab 2"
+  "# a second run replaces the maps of the first": "# eksekusi kedua mengganti peta dari eksekusi pertama"
+  "\"\"\"Write the rows of a query to the GeoPackage. The query returns its geometry as ST_AsBinary(...) AS wkb.\"\"\"": "\"\"\"Tulis baris-baris kueri ke GeoPackage. Kueri mengembalikan geometrinya sebagai ST_AsBinary(...) AS wkb.\"\"\""
+  "\"\"\"Run v.net.salesman. Returns the visiting order and the cost of the loop that GRASS reports.\"\"\"": "\"\"\"Jalankan v.net.salesman. Mengembalikan urutan kunjungan dan biaya putaran yang dilaporkan GRASS.\"\"\""
+  "\"\"\"The same loop, written so that it begins at stop 0.\"\"\"": "\"\"\"Putaran yang sama, ditulis agar dimulai di perhentian 0.\"\"\""
+  "\"\"\"Store a loop in the table of Chapter 2.\"\"\"": "\"\"\"Simpan sebuah putaran di tabel dari Bab 2.\"\"\""
+  "# remove the rows of an earlier run": "# hapus baris dari eksekusi sebelumnya"
+  "\"\"\"The cost of a loop in road_leg, in the given direction.\"\"\"": "\"\"\"Biaya sebuah putaran di road_leg, ke arah yang diberikan.\"\"\""
+  "#| fig-alt: \"Map drawn by GRASS. The tour by distance runs in green along the streets through all fifteen numbered stops, with the other streets in light grey.\"": "#| fig-alt: \"Peta yang digambar GRASS. Rute menurut jarak berwarna hijau menyusuri jalan melalui kelima belas perhentian bernomor, dengan jalan-jalan lain berwarna abu-abu muda.\""
+  "\"\"\"Grow a loop like v.net.salesman. `cost[i, j]` is the cost from stop i to stop j. Returns every stage.\"\"\"": "\"\"\"Tumbuhkan putaran seperti v.net.salesman. `cost[i, j]` = biaya dari perhentian i ke j. Mengembalikan setiap tahap.\"\"\""
+  "# step 1: the two stops farthest apart": "# langkah 1: dua perhentian yang paling berjauhan"
+  "# step 2: the stop farthest from the loop": "# langkah 2: perhentian yang paling jauh dari putaran"
+  "# step 3: where does it add the least?": "# langkah 3: di mana tambahannya paling kecil?"
+  "#| fig-alt: \"Four small maps of the loop while it grows. With two stops it is a single line across the city, with four a wide loop, with eight its final outline, and with fifteen every stop is in.\"": "#| fig-alt: \"Empat peta kecil dari putaran saat sedang dibentuk. Dengan dua perhentian putaran itu satu garis yang melintasi kota, dengan empat putaran lebar, dengan delapan garis besar akhirnya, dan dengan lima belas semua perhentian sudah masuk.\""
+  "# stop 0 last, so nothing covers it": "# perhentian 0 paling akhir, agar tidak tertutup"
+  "# the author's result": "# hasil penulis"
+  "# GRASS and pgRouting agree": "# GRASS dan pgRouting sepakat"
+  "# nothing beats the exact loops": "# tidak ada yang mengalahkan putaran eksak"
+  "# the author's results": "# hasil penulis"
+cells:
+  - n: 0
+    en: "2dc310959e23"
+    id: |-
+      ---
+      title: "Bab 3: Jalan yang sama di GRASS"
+      glance:
+        build: "jaringan jalan yang sama sebagai peta vektor GRASS, dan tiga rute dari v.net.salesman beserta urutan kunjungannya"
+        needs: "Bab 2 selesai, di basis data yang sama, dan GRASS 8.5. Bagian 5 membutuhkan GRASS yang dapat menyimpan tabel atribut"
+        time: "sekitar dua menit"
+        level: "langkah pertama di GRASS; sedikit Python"
+      ---
+  - n: 1
+    en: "e6019977c149"
+    id: |-
+      # Bab 3: Jalan yang sama di GRASS
+
+      Di Bab 2, jawaban `pgr_TSP` berubah menurut cara perhentian diberi nomor. GRASS memiliki solver sendiri, `v.net.salesman`, yang
+      bekerja dengan gagasan berbeda. Bab ini memberinya jalan yang sama, aturan satu arah yang sama, dan biaya yang sama seperti Bab 2,
+      sehingga keduanya dapat dibandingkan dengan adil.
+
+      Setelah itu bab ini membuka isi solver tersebut. Metodenya muat dalam sekitar sepuluh baris Python, dan kita memeriksa bahwa
+      baris-baris itu memberi rute yang sama dengan GRASS.
+  - n: 2
+    en: "d2298e71c03e"
+    id: |-
+      **Tujuan pembelajaran.** Di akhir bab ini Anda akan mampu:
+
+      - membawa jaringan jalan dan sekumpulan perhentian ke dalam project GRASS;
+      - menjelaskan dari mana simpul-simpul jaringan GRASS berasal;
+      - menjalankan `v.net` dan `v.net.salesman`, dengan satu biaya untuk setiap arah jalan;
+      - memeriksa hasil satu program dengan biaya dari program lain;
+      - menjelaskan *farthest insertion* (penyisipan terjauh), metode di balik `v.net.salesman`, dan menulisnya sendiri.
+  - n: 3
+    en: "419dbf031195"
+    id: |-
+      ## 1. Persiapan
+
+      GRASS sudah ada di environment repositori ini. Dua baris di `config.yml` adalah miliknya: perintah untuk menjalankan GRASS, dan
+      folder untuk project-nya. **Project** GRASS adalah folder yang memuat peta-peta dengan satu sistem koordinat. Project kita bernama
+      `bandung` dan memakai sistem koordinat dari bab-bab sebelumnya, EPSG:32748.
+
+      **Sebelum menjalankan** di Windows, baca ini. GRASS 8.5.0 dari conda-forge untuk Windows tidak dapat membuka tabel atribut. Bug
+      ini sudah diperbaiki di kode sumber sejak 3 Desember 2026, dan perbaikannya ditandai untuk seri 8.5 (ledger L14). Sampai ada rilis
+      yang memuatnya, bagian 1 sampai 4 dan bagian 6 tetap berjalan, karena tidak membutuhkan tabel, sedangkan bagian 5 berhenti dengan
+      pesan `db_open_database() not implemented`. Keluaran di halaman ini berasal dari GRASS 8.5.0 yang driver tabelnya sudah diperbaiki
+      oleh penulis.
+  - n: 5
+    en: "90452f23ac8e"
+    id: |-
+      Sel berikutnya menemukan GRASS, menanyakan letak paket Python-nya, membuat project jika belum ada, dan memulai sesi. Sejak itu,
+      `gs.run_command("tool", option=value)` menjalankan alat GRASS, dengan nama dan opsi yang sama seperti di baris perintah.
+  - n: 7
+    en: "769e4829666d"
+    id: |-
+      ## 2. Jalan di GRASS
+
+      Jalan-jalan keluar dari basis data sebagai GeoPackage, satu file yang dapat dibaca GRASS, QGIS, dan sebagian besar program GIS lain.
+
+      Bab 2 menuliskan biaya -1 untuk arah yang tidak diizinkan. `v.net.salesman` memakai aturan yang sama (ledger L15), jadi setiap ruas
+      jalan mendapat dua biaya untuk setiap ukuran: `metres` dan `seconds` searah garisnya, `metres_back` dan `seconds_back` berlawanan
+      arah. Perhentiannya adalah simpul-simpul jaringan yang ditemukan Bab 2 untuknya.
+  - n: 9
+    en: "17c093a6b827"
+    id: |-
+      `v.in.ogr` mengimpor keduanya. Flag `-t` meninggalkan atributnya, sehingga hanya garis dan titik yang masuk. Itu cukup untuk rute
+      pertama, karena tanpa informasi lain GRASS memakai panjang setiap garis sebagai biayanya.
+
+      Setiap objek di peta vektor GRASS dapat membawa sebuah nomor, yang disebut *kategori*. Opsi `key` menyatakan dari kolom mana nomor
+      itu diambil, jadi kategori perhentian adalah nomor perhentian kita, 0 sampai 14.
+  - n: 11
+    en: "c0f3a6449925"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Kita mengekspor ruas jalan tanpa simpul, tetapi GRASS melaporkan simpul yang banyaknya persis sama
+      dengan Bab 2. GRASS menyimpan peta vektor beserta *topologinya*: ketika membangun peta, GRASS mencatat garis-garis mana yang
+      berakhir di titik yang sama, dan titik-titik itulah simpulnya. Bab 2 membutuhkan dua kueri untuk hal ini. Namun GRASS hanya dapat
+      melakukannya karena garis-garisnya sudah dipotong di persimpangan. Jalan yang melewati persimpangan tanpa dipotong tidak memiliki
+      simpul di sana.
+
+      ## 3. Menghubungkan perhentian
+
+      `v.net` menyiapkan jaringan. Operasi `connect` menambahkan perhentian ke peta jalan, agar solver dapat menemukannya. Perhentian kita
+      terletak tepat di simpul, jadi ambang 1 meter sudah cukup. Jalan tetap berada di layer 1 pada peta baru, dan perhentian masuk ke
+      layer 2. Layer adalah kumpulan kategori yang terpisah di dalam peta yang sama.
+  - n: 12
+    en: "5a7d8f3db493"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/two-layers.svg" alt="Dua lembar, satu di atas yang lain. Lembar bawah, 1, memuat jaringan jalan kecil. Lembar atas, 2, memuat empat perhentian bernomor, masing-masing dihubungkan dengan garis putus-putus ke sebuah simpul jaringan." width="100%">
+      <figcaption>Satu peta dengan dua layer: jalan di layer 1 dan perhentian di layer 2, pada posisi yang sama.</figcaption>
+      </figure>
+  - n: 14
+    en: "97a8f5c69d08"
+    id: |-
+      Banyaknya simpul tidak berubah: tidak ada jalan yang dipotong, dan tidak ada garis baru. `v.net` juga dapat menghubungkan titik yang
+      terletak di samping jalan, dengan menggambar garis pendek dari setiap titik ke jalan terdekat. Kita tidak memakainya di sini, karena
+      biayanya akan sedikit berbeda dari Bab 2.
+
+      ## 4. Rute pertama: semua jalan dua arah
+
+      `v.net.salesman` menerima jaringan dan kategori perhentian. Alat ini menulis rutenya sebagai peta vektor baru, dan dengan
+      `sequence="-"` juga mencetak urutan kunjungannya.
+  - n: 16
+    en: "69bf0dce4bed"
+    id: |-
+      Ini lagi-lagi kota yang disederhanakan dari Bab 2, tanpa aturan satu arah. Jadi kita melakukan hal yang sama seperti dengan
+      `pgr_TSP`: menyimpan putarannya di `road_tour` dan menilainya dengan biaya sebenarnya, ke kedua arah.
+  - n: 18
+    en: "a33c1bc34d8d"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Bandingkan baris `GRASS, both ways` dengan `exact, shortest`: dua angka yang sama, dengan arah
+      terbalik. GRASS menemukan putaran terbaik yang mungkin, tetapi tidak dapat mengetahui ke arah mana putaran itu harus dijalani,
+      karena GRASS tidak diberi tahu tentang jalan satu arah. Penilaian kita ke kedua arah memberi jawaban itu.
+  - n: 19
+    en: "b2500d471a2a"
+    id: |-
+      ## 5. Jalan satu arah
+
+      Sekarang GRASS mendapat biayanya. Impor yang sama tanpa `-t` juga membawa atributnya, sebagai tabel milik peta itu.
+      `v.net.salesman` lalu mengambil biaya setiap ruas jalan dari sebuah kolom: `arc_column` untuk arah garisnya digambar, dan
+      `arc_backward_column` untuk arah sebaliknya. Manualnya menandai opsi kedua sebagai eksperimental (ledger L15), satu alasan lagi untuk
+      memeriksa hasilnya.
+
+      **Sel lambat**: sekitar satu setengah menit. Sebagian besar waktunya untuk membaca dan menyalin tabel semua ruas jalan.
+  - n: 21
+    en: "e222ffce0718"
+    id: |-
+      ### Apakah kedua program sepakat?
+
+      GRASS mencari rutenya sendiri. GRASS tidak pernah melihat tabel `road_leg`, yang dibuat pgRouting. Jadi kita dapat menjumlahkan
+      perjalanan yang sama di `road_leg` dan membandingkan totalnya.
+  - n: 23
+    en: "f7e4d97757f4"
+    id: |-
+      Totalnya berbeda kurang dari satu meter dan kurang dari satu detik. GRASS menyimpan biaya setiap ruas jalan sebagai bilangan bulat
+      dalam perseribuan dan membuang sisanya (ledger L16). Pada putaran yang terdiri atas beberapa ratus ruas jalan, kehilangan
+      kecil-kecil itu terkumpul menjadi selisih di tabel.
+
+      Inilah rute seperti yang digambar GRASS, dengan jalan-jalan berwarna abu-abu di bawahnya.
+  - n: 25
+    en: "9b064c6c114e"
+    id: |-
+      *Data © kontributor OpenStreetMap.* Ini putaran yang sama dengan peta terakhir di Bab 2.
+  - n: 26
+    en: "b0064c54ff59"
+    id: |-
+      ## 6. Cara kerjanya: farthest insertion
+
+      `pgr_TSP` berangkat dari sebuah pohon. `v.net.salesman` membentuk putaran sedikit demi sedikit. Menurut kode sumbernya (ledger L17), langkahnya:
+
+      1. Ambil dua perhentian yang jaraknya paling jauh, dan jadikan keduanya sebuah putaran.
+      2. Dari perhentian yang tersisa, pilih yang **paling jauh dari putaran**. Jauh berarti bahwa perhentian terdekat di dalam putaran
+         pun letaknya jauh, dengan perjalanan pergi dan pulang dijumlahkan.
+      3. Sisipkan perhentian itu ke dalam putaran di tempat yang tambahan biayanya paling kecil.
+      4. Ulangi dari langkah 2 sampai tidak ada perhentian yang tersisa.
+
+      Memulai dari perhentian yang paling merepotkan terdengar janggal. Namun merekalah yang menentukan bentuk putaran secara
+      keseluruhan. Perhentian di tengah mudah ditambahkan belakangan, karena selalu ada yang lewat di dekatnya.
+  - n: 27
+    en: "858fb2bad8c0"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/where-to-insert.svg" alt="Dua gambar dari putaran enam perhentian yang sama dengan sebuah kafe baru di dalamnya. Di kiri kafe itu disisipkan ke etape di sisi jauh dengan jalan memutar merah yang panjang, di kanan ke etape terdekat dengan jalan memutar hijau yang pendek." width="100%">
+      <figcaption>Langkah 3: kafe baru dapat masuk ke etape mana pun di dalam putaran. Farthest insertion memilih etape yang jalan memutarnya paling pendek.</figcaption>
+      </figure>
+  - n: 28
+    en: "d12de9f5fb8d"
+    id: |-
+      Kita memiliki semua biayanya, jadi kita dapat melakukan hal yang sama sendiri.
+  - n: 30
+    en: "6abdb5cf65d0"
+    id: |-
+      Ketiga rute itu sama dengan rute GRASS, perhentian demi perhentian. (Jika bagian 5 tidak berjalan di komputer Anda, dua baris
+      terakhir berbunyi `False`, karena tidak ada rute GRASS untuk dibandingkan. Urutan di sebelah kiri tetap urutan yang ditemukan
+      GRASS.) Ini pemeriksaan yang kuat untuk kedua pihak: kita membaca metodenya dengan benar, dan GRASS memakai biaya satu arah seperti
+      yang kita maksud.
+
+      Gambar berikut menunjukkan putaran menurut jarak saat sedang dibentuk. Garis-garisnya di sini lurus, hanya untuk menunjukkan urutannya.
+  - n: 32
+    en: "1218e0569310"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Bandingkan panjangnya. Dua perhentian pertama saja sudah membentuk lebih dari setengah putaran akhir.
+      Tiga belas perhentian lainnya disinggahi sambil lewat.
+
+      ### Apakah penomoran berpengaruh?
+
+      Untuk `pgr_TSP`, ya. Farthest insertion hanya melihat biaya, jadi penomoran hanya dapat berpengaruh jika ada dua biaya yang persis
+      sama. Sel berikut memberikan perhentian kepada versi kita sendiri dalam dua ratus urutan berbeda dan menghitung putaran yang
+      berbeda.
+  - n: 34
+    en: "c72b0dfffdec"
+    id: |-
+      Ini kabar baik sekaligus buruk. Jawabannya stabil, dan dapat Anda ulangi. Namun lotre ini juga tidak memiliki lembar kedua: jika
+      putaran satu-satunya itu tidak baik, bertanya lagi tidak membantu.
+  - n: 35
+    en: "ec03388535d9"
+    id: |-
+      ## 7. Semua rute sejauh ini
+
+      `over_best_km` dan `over_best_min` menyatakan berapa persen setiap putaran, ke arahnya yang lebih baik, lebih panjang atau lebih
+      lambat daripada putaran terbaik eksak.
+  - n: 37
+    en: "5df44bf04b80"
+    id: |-
+      Dengan biaya yang benar, GRASS menemukan putaran terpendek. Putarannya menurut waktu baik tetapi bukan yang terbaik, jadi farthest
+      insertion juga merupakan metode hampiran. Manualnya menyatakan hal yang sama (ledger L15).
+
+      Ingatlah bahwa ini baru satu kumpulan lima belas kafe. Bab 4 menanyakan bagaimana hasil metode-metode ini secara umum.
+  - n: 38
+    en: "05b261f8ced8"
+    id: |-
+      ## Langkah yang sama di baris perintah
+
+      Semua yang dilakukan GRASS di sini adalah perintah biasa. Berikut ini rute satu arah menurut jarak, untuk terminal tempat GRASS
+      berjalan di project `bandung`:
+
+      ```bash
+      v.in.ogr -t input=bandung-roads.gpkg layer=stop output=stop key=number type=point
+      v.in.ogr input=bandung-roads.gpkg layer=road output=road key=id type=line
+      v.net input=road points=stop output=road_network operation=connect threshold=1
+      v.net.salesman input=road_network output=tour_metres center_cats=0-14 \
+          arc_column=metres arc_backward_column=metres_back sequence=-
+      ```
+
+      Tambahkan `--overwrite` untuk mengganti peta yang sudah ada. GeoPackage-nya ada di folder project GRASS Anda. Di Command Prompt
+      Windows, tulis perintah terakhir dalam satu baris, tanpa `\`.
+  - n: 39
+    en: "6d7a37cb831a"
+    id: |-
+      ## Checkpoint
+
+      Sel ini berhenti dengan pesan kesalahan jika hasilnya tidak sesuai dengan yang diharapkan bab ini. Jika bagian 5 tidak berjalan di
+      komputer Anda, sel ini berhenti di baris tentang rute satu arah, dan Anda dapat melanjutkan ke Bab 4.
+  - n: 41
+    en: "e0ac111be472"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Perbaikan |
+      |---|---|---|
+      | `GRASS not found` | Environment belum aktif, atau GRASS terpasang di tempat lain | Aktifkan environment, atau tuliskan path lengkap perintah GRASS Anda di `config.yml` |
+      | `db_open_database() not implemented` | GRASS 8.5.0 dari conda-forge untuk Windows (ledger L14) | Lanjutkan ke bagian 6, atau pakai rilis yang lebih baru. Bug ini hanya memengaruhi versi Windows yang dibuat dengan kompilator Microsoft |
+      | `relation "road_tour" does not exist` | Bab 2 belum dijalankan di basis data ini | Jalankan Bab 1 dan 2 lebih dulu |
+      | `Destination node ... is unreachable` | Jaringannya tidak terhubung kuat, atau sebuah perhentian tidak berada di jaringan | Jalankan lagi Bab 2 sampai selesai; bab itu hanya mempertahankan bagian yang terhubung |
+      | Impor menyatakan bahwa sebuah peta sudah ada | Sel persiapan terlewat | Jalankan lagi bagian 1: bagian itu mengizinkan GRASS mengganti peta |
+  - n: 42
+    en: "55fc4042b939"
+    id: |-
+      ## Selanjutnya
+
+      Tabel `road_tour` sekarang memuat jawaban tiga program untuk pertanyaan yang sama, dan kita tahu jawaban terbaiknya.
+      [Bab 4](04-scoreboard.ipynb) membandingkan metode-metode itu pada banyak kumpulan perhentian yang berbeda.

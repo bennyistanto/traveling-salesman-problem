@@ -1,0 +1,282 @@
+# Bab 1, edisi Bahasa Indonesia. Build: python tools/i18n.py build 1
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch01.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 1
+source: en/01-exact-in-sql.ipynb
+comments:
+  "# before numpy is imported (ledger L3)": "# sebelum numpy diimpor (ledger L3)"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Root repositori, baik notebook dijalankan dari en/, id/, maupun dari root itu sendiri"
+  "\"\"\"A new session in the tutorial database. Used with `with`, it saves its changes when the block ends.\"\"\"": "\"\"\"Sesi baru di basis data tutorial. Jika dipakai dengan `with`, perubahannya disimpan saat blok berakhir.\"\"\""
+  "\"\"\"Run one query and return its rows as a table.\"\"\"": "\"\"\"Jalankan satu kueri dan kembalikan baris-barisnya sebagai tabel.\"\"\""
+  "-- the kabupaten or kota": "-- kabupaten atau kota"
+  "#| fig-alt: \"Map of the fifteen numbered cafes over the kecamatan of Kota Bandung. Most lie in the centre and north of the city; stop 10 is far to the east, in Gedebage.\"": "#| fig-alt: \"Peta lima belas kafe bernomor di atas kecamatan-kecamatan Kota Bandung. Sebagian besar berada di pusat dan utara kota; perhentian 10 berada jauh di timur, di Gedebage.\""
+  "# Where a name goes if not to the right of its dot: shift in points, and alignment": "# Letak nama jika tidak di kanan titiknya: pergeseran dalam satuan titik (point), dan perataannya"
+  "# Metres to move a kecamatan name that would lie under a cafe": "# Pergeseran (meter) nama kecamatan yang akan tertutup kafe"
+  "\"\"\"The stops as numbered dots, the start in green, over the kecamatan borders, with a 2 km scale bar.\"\"\"": "\"\"\"Perhentian sebagai titik bernomor, titik awal berwarna hijau, di atas batas kecamatan, dengan skala 2 km.\"\"\""
+  "# outside the city": "# di luar kota"
+  "# stop 0 last, so nothing covers it": "# perhentian 0 paling akhir, agar tidak tertutup"
+  "-- start: a route that contains only stop 0": "-- awal: rute yang hanya memuat perhentian 0"
+  "-- extend each route from its last stop to a stop it has not visited": "-- perpanjang setiap rute ke perhentian yang belum dikunjungi"
+  "-- close each full route back to stop 0": "-- tutup setiap rute lengkap dengan kembali ke perhentian 0"
+  "#| fig-alt: \"Histogram of the length of every tour through nine stops. Most tours are far longer than the best one, which sits alone at the left edge.\"": "#| fig-alt: \"Histogram panjang semua rute melalui sembilan perhentian. Sebagian besar rute jauh lebih panjang daripada yang terbaik, yang berdiri sendiri di tepi kiri.\""
+  "-- start: only stop 0 visited, standing at stop 0": "-- awal: hanya perhentian 0 yang dikunjungi, berada di perhentian 0"
+  "-- extend each route; keep one per set of stops and last stop": "-- perpanjang setiap rute; pertahankan satu per himpunan dan perhentian terakhir"
+  "-- the shortest of each group comes first": "-- yang terpendek di setiap kelompok muncul pertama"
+  "-- every stop visited: go back to stop 0 and take the shortest": "-- semua sudah dikunjungi: kembali ke perhentian 0, ambil yang terpendek"
+  "-- straight-line length": "-- panjang dalam garis lurus"
+  "-- || 0 returns to the start": "-- || 0 kembali ke titik awal"
+  "#| fig-alt: \"Map of the shortest straight-line loop: one closed line through all fifteen cafes that never crosses itself, with a long arm to stop 10 in the east.\"": "#| fig-alt: \"Peta putaran garis lurus terpendek: satu garis tertutup melalui kelima belas kafe yang tidak pernah memotong dirinya sendiri, dengan lengan panjang ke perhentian 10 di timur.\""
+  "# 8!": "# 8!"
+  "# every set and last stop, plus the start": "# setiap himpunan dan perhentian akhir, plus titik awal"
+  "# ST_Length agrees with the sum of the legs": "# ST_Length sama dengan jumlah etapenya"
+  "# the author's result, in metres": "# hasil penulis, dalam meter"
+cells:
+  - n: 0
+    en: "f4f1c5f3a620"
+    id: |-
+      ---
+      title: "Bab 1: Rute terbaik dalam satu kueri SQL"
+      glance:
+        build: "putaran garis lurus terpendek melalui lima belas kafe, yang ditemukan dan dibuktikan di dalam basis data"
+        needs: "PostgreSQL dengan PostGIS dan pgRouting (bagian 1), dan environment Python dari repositori ini"
+        time: "kurang dari satu menit setelah perangkat lunaknya terpasang"
+        level: "sedikit SQL (join, GROUP BY); baru mengenal analisis rute"
+      ---
+  - n: 1
+    en: "df7e459f0b79"
+    id: |-
+      # Bab 1: Rute terbaik dalam satu kueri SQL
+
+      Anda ingin mengunjungi lima belas kafe di Bandung dan kembali ke tempat semula. Dalam urutan apa sebaiknya Anda
+      mengunjunginya? Inilah *Traveling Salesman Problem*, disingkat TSP: diketahui daftar perhentian dan jarak antara setiap
+      pasangnya, temukan putaran terpendek yang mengunjungi setiap perhentian satu kali.
+
+      Banyak perangkat lunak menjawabnya dengan putaran yang baik. Bab ini menemukan yang terbaik, hanya dengan SQL, dan
+      metodenya sendiri menjamin bahwa tidak ada urutan lain yang lebih pendek. Jarak di sini berupa garis lurus; Bab 2
+      memindahkan perhentian yang sama ke jalan sebenarnya. Python hanya mengirim kueri dan menggambar peta: setiap kueri juga
+      dapat dijalankan di `psql`, pgAdmin, atau DB Manager di QGIS, setelah `%(n)s` diganti dengan jumlah perhentian.
+  - n: 2
+    en: "f8d37491727f"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/same-cafes-three-loops.svg" alt="Tiga gambar dari enam kafe yang sama. Putaran merah yang kusut memiliki batang terpanjang di bawahnya, putaran jingga lebih pendek, dan putaran hijau yang rapi paling pendek." width="100%">
+      <figcaption>Enam kafe yang sama dalam tiga urutan berbeda. Batang di bawah setiap putaran menunjukkan panjangnya.</figcaption>
+      </figure>
+  - n: 3
+    en: "8f4e3db40072"
+    id: |-
+      **Tujuan pembelajaran.** Di akhir bab ini Anda akan mampu:
+
+      - membuat tabel jarak antartitik dengan self-join di PostGIS;
+      - mendaftar semua putaran yang mungkin dengan kueri rekursif, dan menjelaskan mengapa cara itu tidak lagi mampu setelah
+        beberapa perhentian tambahan;
+      - menjelaskan gagasan yang memungkinkan jawaban eksak untuk lima belas perhentian (metode Held-Karp);
+      - menulis metode itu sebagai satu kueri rekursif, dan memeriksanya terhadap daftar semua putaran;
+      - mengubah urutan kunjungan menjadi garis di peta.
+  - n: 4
+    en: "c38a28088032"
+    id: |-
+      ## 1. Persiapan
+
+      **Basis data.** Anda membutuhkan PostgreSQL dengan dua ekstensi: PostGIS untuk geometri dan pgRouting untuk Bab 2. Di
+      Windows, pasang PostgreSQL 18 lalu PostGIS Bundle, yang memuat keduanya (ledger L1).
+      [Bab 2 dari tutorial PostGIS kami](https://osgeo.id/postgis-crop-insurance/id/02-setup.html) menunjukkannya langkah demi
+      langkah, termasuk file kata sandi yang membuat notebook dapat terhubung tanpa kata sandi di dalam kodenya. Di macOS dan
+      Linux, gunakan pengelola paket Anda; conda-forge menyediakan PostGIS untuk keduanya, tetapi tidak untuk Windows (ledger L2).
+
+      **Environment Python.** Di folder repositori, jalankan `conda env create -f environment.yml`, lalu `conda activate tsp`
+      dan `jupyter lab`.
+
+      **Pengaturan.** `config.yml` menyatakan di mana server basis data Anda. Sel di bawah membacanya, membuat basis data bernama
+      `tsp` jika belum ada, mengaktifkan kedua ekstensi, dan mendefinisikan `query()`, yang menjalankan kueri dan menampilkan
+      hasilnya sebagai tabel.
+  - n: 6
+    en: "f8e597486da8"
+    id: |-
+      ## 2. Lima belas kafe
+
+      Perhentiannya ada di `sample-data/cafes.csv`: lima belas tempat minum kopi di Kota Bandung, diambil dari OpenStreetMap dan
+      dipilih secara manual (ledger L4). Daftar ini hanya contoh, bukan peringkat, dan jam buka tidak berperan dalam persoalan
+      ini.
+
+      Sel berikut memuatnya ke tabel bernama `stop`. Rute dimulai dan berakhir di perhentian 0. Posisinya semula berupa bujur dan
+      lintang dalam derajat. `ST_Transform` mengubahnya ke UTM zona 48 Selatan (EPSG:32748), peta datar untuk bagian dunia ini
+      yang koordinatnya dalam meter, sehingga jaraknya pun dalam meter.
+
+      File kedua, `sample-data/kecamatan.csv`, memuat batas kecamatan di dalam dan di sekitar kota, dari Badan Informasi
+      Geospasial (ledger L22). Rutenya tidak membutuhkan batas ini. Batas kecamatan memberi tahu kita di mana kita berada:
+      `ST_Contains` menemukan kecamatan setiap kafe, dan peta menampilkan batasnya dengan warna abu-abu.
+  - n: 9
+    en: "8991b628ffd6"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Dengan mata saja, telusuri sebuah putaran yang dimulai dan berakhir di perhentian 0 dan
+      mengunjungi setiap nomor satu kali. Tuliskan urutannya: bagian 6 menilainya terhadap putaran terbaik.
+  - n: 10
+    en: "4312197f03f3"
+    id: |-
+      ## 3. Matriks jarak
+
+      Setiap metode dalam tutorial ini berawal dari hal yang sama: biaya untuk pergi dari setiap perhentian ke setiap perhentian
+      lain. Men-join tabel dengan dirinya sendiri menghasilkan semua pasangan, dan `ST_Distance` mengukurnya. Perjalanan dari
+      satu perhentian ke perhentian lain kita sebut **etape**. Di tabel `leg`, satu baris menyatakan bahwa etape dari perhentian
+      `i` ke perhentian `j` berbiaya `metres`.
+  - n: 12
+    en: "090409270c3f"
+    id: |-
+      Lima belas perhentian dengan masing-masing empat belas tujuan menghasilkan 210 etape, dan setiap pasang muncul dua kali,
+      satu untuk setiap arah. Dalam garis lurus, biaya kedua arah sama. Di jalan tidak demikian, karena itu tabel ini menyimpan
+      keduanya sejak awal.
+
+      Kolom terakhir memeriksa peta datar tadi. Kolom itu membandingkan setiap etape dengan jarak di permukaan Bumi yang
+      melengkung, yang dihitung PostGIS dari tipe `geography`, dan menampilkan selisih terbesarnya.
+  - n: 13
+    en: "4a822411411c"
+    id: |-
+      ## 4. Sembilan kafe: coba semua putaran
+
+      Mulailah dari yang kecil, dengan perhentian 0 sampai 8. Cara paling sederhana adalah menuliskan semua urutan yang mungkin,
+      menjumlahkan setiap putaran, dan mengambil yang terpendek.
+
+      Kueri rekursif dapat melakukannya. Kueri ini terdiri atas dua bagian yang digabungkan dengan `UNION ALL`. Bagian pertama
+      adalah titik awal: rute yang hanya memuat perhentian 0. Bagian kedua mengambil rute-rute dari langkah sebelumnya dan
+      memperpanjang masing-masing dengan setiap perhentian yang belum dikunjungi. PostgreSQL mengulang bagian kedua sampai tidak
+      ada lagi baris yang bertambah (ledger L5).
+  - n: 15
+    en: "9c03848d8d9b"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Rute-rute itu muncul berpasangan dengan panjang yang sama: putaran yang sama, dijalani ke
+      satu arah dan ke arah sebaliknya. Jadi banyaknya putaran yang berbeda adalah setengah dari banyaknya rute.
+
+      Seberapa besar pengaruh urutan? Gambar berikut menunjukkan panjang setiap rute.
+  - n: 17
+    en: "469e6c665687"
+    id: |-
+      ### Mengapa cara ini tidak lagi efektif
+
+      Dari perhentian 0 ada 8 pilihan untuk kunjungan pertama, 7 untuk yang kedua, dan seterusnya: 8 x 7 x ... x 1 urutan,
+      ditulis 8! (8 faktorial). Setiap perhentian tambahan mengalikan angka itu. PostgreSQL dapat menghitung banyaknya putaran
+      yang berbeda untuk kita. Kolom terakhir adalah proyeksi kasar: waktu sel di atas, dikalikan sesuai dengan banyaknya putaran.
+  - n: 19
+    en: "57b49e7ab8a9"
+    id: |-
+      Sembilan perhentian itu mudah. Lima belas tidak praktis, dan proyeksi ini belum menghitung ruang yang dibutuhkan miliaran
+      rute. Komputer yang lebih cepat juga tidak banyak membantu: menambah perhentian dari lima belas menjadi enam belas
+      membutuhkan lima belas kali pekerjaan.
+  - n: 20
+    en: "eab419337b61"
+    id: |-
+      ## 5. Lima belas kafe: pertahankan hanya yang penting
+
+      Daftar semua rute itu boros, dan sebuah contoh kecil menunjukkan alasannya. Ambil rute-rute yang dimulai di perhentian 0,
+      mengunjungi perhentian 1 dan 2, dan sekarang berada di perhentian 3. Ada dua rute seperti itu.
+  - n: 22
+    en: "8b766ced03a5"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/keep-the-shorter-route.svg" alt="Perhentian 0, 2, 1, dan 3 dihubungkan oleh rute hijau, dan perhentian yang sama dalam urutan 0, 1, 2, 3 oleh rute merah putus-putus. Keduanya berakhir di perhentian 3, tempat garis abu-abu putus-putus berlanjut ke perhentian-perhentian bertanda tanya." width="100%">
+      <figcaption>Dua cara untuk mencapai perhentian 3. Apa pun yang terjadi sesudahnya sama untuk keduanya, jadi hanya rute yang lebih pendek yang layak dipertahankan.</figcaption>
+      </figure>
+  - n: 23
+    en: "5881474a5329"
+    id: |-
+      Kedua rute telah mengunjungi perhentian yang sama dan berada di tempat yang sama, sehingga sejak titik ini pilihannya sama
+      dengan biaya yang sama. Seperti apa pun sisa rutenya, awal yang lebih pendek menghasilkan rute yang lebih pendek. **Rute
+      yang lebih panjang dapat langsung dibuang**, bersama semua rute yang diawali olehnya.
+
+      Jadi tidak perlu mengingat semua rute. Untuk setiap *himpunan* perhentian yang sudah dikunjungi dan setiap perhentian
+      *terakhir*, satu rute sudah cukup: yang terpendek. Inilah metode Held-Karp, yang diterbitkan pada 1962 oleh Held dan Karp,
+      dan oleh Bellman pada tahun yang sama (ledger L6).
+
+      ### Menulis himpunan perhentian sebagai sebuah angka
+
+      Kueri harus mengenali bahwa 0-1-2-3 dan 0-2-1-3 mengunjungi perhentian yang sama. Karena itu setiap perhentian mendapat satu
+      digit biner: perhentian 0 bernilai 1, perhentian 1 bernilai 2, perhentian 2 bernilai 4, perhentian 3 bernilai 8. Sebuah
+      himpunan perhentian adalah jumlahnya, jadi {0, 1, 2, 3} adalah 1 + 2 + 4 + 8 = 15, apa pun urutannya. Dalam SQL, `1 << j`
+      adalah digit perhentian `j`, `visited | (1 << j)` menambahkan perhentian itu ke himpunan, dan `visited & (1 << j) = 0`
+      bernilai benar jika perhentian itu belum ada di dalamnya.
+  - n: 24
+    en: "974949777d84"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/a-set-as-a-number.svg" alt="Dua baris berisi empat kotak untuk perhentian 0 sampai 3. Di baris pertama semua kotak menyala dan 1 + 2 + 4 + 8 sama dengan 15. Di baris kedua kotak perhentian 2 padam dan 1 + 2 + 0 + 8 sama dengan 11." width="100%">
+      <figcaption>Setiap perhentian adalah sakelar dengan nilainya sendiri. Jumlahnya menyatakan sakelar mana yang menyala.</figcaption>
+      </figure>
+  - n: 25
+    en: "cc1900f22be0"
+    id: |-
+      ### Kuerinya
+
+      Kueri ini memiliki dua bagian yang sama seperti sebelumnya. Yang baru adalah `DISTINCT ON`, yang mempertahankan baris pertama
+      dari setiap kelompok bernilai sama, menurut urutan dalam `ORDER BY` (ledger L5). Kelompoknya adalah himpunan perhentian yang
+      sudah dikunjungi dan perhentian terakhir; baris pertamanya adalah rute terpendek. Biasanya hal ini ditulis dengan `GROUP BY`
+      dan `min()`, tetapi PostgreSQL menolak fungsi agregat di bagian rekursif sebuah kueri (ledger L7).
+  - n: 27
+    en: "ab6ef2c97fa9"
+    id: |-
+      Itulah putaran terpendek yang mungkin melalui kelima belas perhentian. Di komputer Anda, putaran itu mungkin tercetak dalam
+      arah sebaliknya, yang di sini panjangnya sama.
+
+      ### Benarkah ini yang terbaik?
+
+      Penalaran di atas menyatakan demikian, tetapi sebuah kueri dapat mengandung kesalahan. Bagian 4 mendaftar semua rute melalui
+      sembilan perhentian, sehingga kedua metode dapat dibandingkan: untuk empat sampai sembilan perhentian, kueri baru harus
+      menemukan panjang terpendek yang sama dengan daftar lengkap.
+  - n: 29
+    en: "c206127b83f3"
+    id: |-
+      ### Berapa banyak pekerjaan yang dihemat?
+
+      Kueri berikutnya menghitung rute yang dipertahankan Held-Karp setelah setiap langkah. Di sampingnya ada banyaknya rute yang akan
+      dimuat daftar lengkap pada saat itu.
+  - n: 31
+    en: "1afb6068a3a7"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Daftar lengkap membesar di setiap langkah. Rute yang dipertahankan bertambah sampai di tengah, lalu
+      menyusut lagi, karena menjelang akhir tinggal sedikit himpunan perhentian yang perlu dibedakan.
+
+      Metode ini tetap ada biayanya. Setiap perhentian tambahan membuat banyaknya rute yang harus dipertahankan menjadi sedikit lebih
+      dari dua kali lipat. Karena itu tutorial ini memakai lima belas kafe, bukan tiga puluh. Dalam uji kami, kueri ini membutuhkan
+      1,4 detik untuk 15 perhentian, 3 detik untuk 16, 8 detik untuk 17, dan 19 detik untuk 18 (ledger L23). Lima belas sudah cukup
+      untuk menjadi teka-teki yang sesungguhnya, dan jawaban eksaknya masih dapat ditunggu. Bab 4 mencoba dua ratus kumpulan lain
+      yang berisi lima belas kafe, dan Bab 5 memiliki rute dengan dua puluh perhentian.
+  - n: 32
+    en: "e832e700ad40"
+    id: |-
+      ## 6. Menggambar putaran
+
+      Jawabannya berupa daftar angka. Untuk memetakannya, `unnest ... WITH ORDINALITY` mengubah daftar itu menjadi baris-baris yang
+      mengingat posisinya, sebuah join mengambil setiap titik, dan `ST_MakeLine` menghubungkannya dalam urutan itu. Tabel `tour`
+      menyimpan hasilnya dengan sebuah nama, karena bab-bab berikutnya menambahkan rutenya sendiri ke tabel itu.
+  - n: 35
+    en: "ccaacc5f4817"
+    id: |-
+      ### Nilai putaran Anda sendiri
+
+      Ganti angka-angka di `MY_ORDER` dengan urutan yang Anda tuliskan di bagian 2, lalu jalankan selnya. Sebelum diganti, sel itu
+      menilai urutan di dalam file, yang disusun menurut abjad.
+  - n: 37
+    en: "7b8af57df58c"
+    id: |-
+      ## Checkpoint
+
+      Sel di bawah berhenti dengan pesan kesalahan jika hasilnya tidak sesuai dengan yang diharapkan bab ini. Yang diuji adalah
+      panjang putaran terbaik, bukan arahnya, sehingga pemeriksaannya lolos untuk arah mana pun.
+  - n: 39
+    en: "7e578b33951f"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Perbaikan |
+      |---|---|---|
+      | `connection refused` | Server tidak berjalan, atau memakai port lain | Jalankan PostgreSQL; tuliskan port-nya di `config.yml` |
+      | `fe_sendauth: no password supplied` | File kata sandi tidak ada, atau barisnya tidak cocok dengan `config.yml` | Ikuti [bagian 3 dari bab persiapan](https://osgeo.id/postgis-crop-insurance/id/02-setup.html) di tutorial PostGIS kami |
+      | `extension "pgrouting" is not available` | pgRouting belum terpasang di server | Windows: pasang PostGIS Bundle; selain itu: pasang paket pgRouting untuk versi PostgreSQL Anda |
+      | Bagian 4 berjalan bermenit-menit | `n` lebih besar dari 10 di kueri yang mendaftar semua rute | Hentikan kernel dan kembali ke 9 |
+      | Notebook berhenti tanpa pesan | Masalah numpy di ledger L3 | Mulai ulang kernel dan jalankan sel pertama sebelum yang lain |
+  - n: 40
+    en: "722e3679423d"
+    id: |-
+      ## Selanjutnya
+
+      Tidak ada yang berkendara dalam garis lurus. [Bab 2](02-roads-pgrouting.ipynb) menempatkan kafe yang sama di jalan-jalan
+      Bandung, yang sebagian hanya boleh dilalui satu arah, dan menjalankan kueri yang sama pada jarak yang baru.

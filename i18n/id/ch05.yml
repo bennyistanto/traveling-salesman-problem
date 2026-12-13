@@ -1,0 +1,347 @@
+# Bab 5, edisi Bahasa Indonesia. Build: python tools/i18n.py build 5
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch05.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 5
+source: en/05-puskesmas-day.ipynb
+comments:
+  "# before numpy is imported (ledger L3)": "# sebelum numpy diimpor (ledger L3)"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Root repositori, baik notebook dijalankan dari en/, id/, maupun dari root itu sendiri"
+  "\"\"\"A new session in the tutorial database. Used with `with`, it saves its changes when the block ends.\"\"\"": "\"\"\"Sesi baru di basis data tutorial. Jika dipakai dengan `with`, perubahannya disimpan saat blok berakhir.\"\"\""
+  "\"\"\"Run one query and return its rows as a table.\"\"\"": "\"\"\"Jalankan satu kueri dan kembalikan baris-barisnya sebagai tabel.\"\"\""
+  "-- the latest entry per name": "-- entri terbaru per nama"
+  "-- first": "-- pertama"
+  "#| fig-alt: \"Map of Kota Bandung with its kecamatan. Twenty numbered dots are the puskesmas of work order 1. Most lie in the west and centre, and a few lie far in the east. Twelve small grey dots are the puskesmas that are not on the list.\"": "#| fig-alt: \"Peta Kota Bandung dengan kecamatan-kecamatannya. Dua puluh titik bernomor adalah puskesmas dari perintah kerja 1. Sebagian besar berada di barat dan pusat kota, dan beberapa jauh di timur. Dua belas titik abu-abu kecil adalah puskesmas yang tidak ada dalam daftar.\""
+  "\"\"\"The geometries of a query that returns ST_AsBinary(geom) AS wkb.\"\"\"": "\"\"\"Geometri dari kueri yang mengembalikan ST_AsBinary(geom) AS wkb.\"\"\""
+  "\"\"\"Kota Bandung with its kecamatan borders, or with its streets, and a 2 km scale bar.\"\"\"": "\"\"\"Kota Bandung dengan batas kecamatannya, atau dengan jalan-jalannya, dan skala 2 km.\"\"\""
+  "\"\"\"A dot for each stop of the work order, with a number in it.\"\"\"": "\"\"\"Satu titik untuk setiap perhentian perintah kerja, dengan nomor di dalamnya.\"\"\""
+  "\"\"\"Minutes between all puskesmas, one row and one column per node. `roads` is a query with the cost in seconds.\"\"\"": "\"\"\"Menit antara semua puskesmas, satu baris dan satu kolom per simpul. `roads` adalah kueri dengan biaya dalam detik.\"\"\""
+  "\"\"\"cost[i, j]: minutes from stop i to stop j of a work order.\"\"\"": "\"\"\"cost[i, j]: menit dari perhentian i ke perhentian j dalam sebuah perintah kerja.\"\"\""
+  "\"\"\"The exact cheapest loop from stop 0 through `visits` of the stops (all of them if not given).\"\"\"": "\"\"\"Putaran termurah eksak dari perhentian 0 melalui `visits` perhentian (semuanya jika tidak diisi).\"\"\""
+  "# choice number i * n + j: drive from i to j": "# pilihan nomor i * n + j: berkendara dari i ke j"
+  "# from i to i: stay away from stop i": "# dari i ke i: jangan singgah di perhentian i"
+  "# the start is never left out": "# titik awal tidak pernah dilewatkan"
+  "# leave every stop once": "# tinggalkan setiap perhentian satu kali"
+  "# arrive at every stop once": "# tiba di setiap perhentian satu kali"
+  "# stop only when the best is proven": "# berhenti hanya jika yang terbaik sudah terbukti"
+  "# follow the trips until each loop closes": "# ikuti perjalanan sampai setiap putaran tertutup"
+  "# leave this group, or stay away from stop s of it": "# tinggalkan kelompok ini, atau jangan singgah di s di dalamnya"
+  "# minutes of work, of rest, and at each stop": "# menit kerja, istirahat, dan di setiap perhentian"
+  "#| fig-alt: \"Street map of Bandung with the round of twenty puskesmas as a green line with arrows. It starts in the centre, covers the north and west of the city and makes a long loop to the far east.\"": "#| fig-alt: \"Peta jalan Bandung dengan putaran dua puluh puskesmas sebagai garis hijau berpanah. Putaran itu mulai di pusat kota, mencakup utara dan barat kota, dan membuat lengkungan panjang ke ujung timur.\""
+  "\"\"\"The largest number of visits that fits, if one takes `visit` minutes and driving takes `slower` times as long.\"\"\"": "\"\"\"Banyaknya kunjungan terbesar yang cukup, jika satu kunjungan `visit` menit dan berkendara `slower` kali lebih lama.\"\"\""
+  "#| fig-alt: \"Step chart of puskesmas in one day against the minutes per visit, with one line each for empty streets, driving 1.5 times as long and driving twice as long. All lines fall from twenty on the left to seven or eight at 45 minutes, and they come closer together.\"": "#| fig-alt: \"Diagram tangga banyaknya puskesmas dalam sehari terhadap menit per kunjungan, dengan satu garis masing-masing untuk jalan kosong, berkendara 1,5 kali lebih lama, dan berkendara dua kali lebih lama. Semua garis turun dari dua puluh di kiri ke tujuh atau delapan pada 45 menit, dan saling mendekat.\""
+  "# nearest next, as in Chapter 4": "# perhentian terdekat berikutnya, seperti di Bab 4"
+  "# made with our own speeds": "# dibuat dengan kecepatan kita sendiri"
+  "# the solver agrees with the SQL query": "# solver sepakat dengan kueri SQL"
+  "# the better direction": "# arah yang lebih baik"
+  "# fewer visits, less driving": "# kunjungan lebih sedikit, berkendara lebih singkat"
+  "# nothing beats an exact loop": "# tidak ada yang mengalahkan putaran eksak"
+  "# the author's results": "# hasil penulis"
+cells:
+  - n: 0
+    en: "20e5a6828490"
+    id: |-
+      ---
+      title: "Bab 5: Dua puluh puskesmas dalam sehari?"
+      glance:
+        build: "putaran eksak melalui dua puluh puskesmas, jadwalnya, dan jawaban atas berapa banyak yang cukup dalam sehari"
+        needs: "Bab 1 dan 2 selesai, di basis data yang sama. Bab 3 dan 4 berguna tetapi tidak wajib"
+        time: "sekitar dua menit"
+        level: "sedikit Python (NumPy, pandas) dan SQL"
+      ---
+  - n: 1
+    en: "01118075efe7"
+    id: |-
+      # Bab 5: Dua puluh puskesmas dalam sehari?
+
+      Kafe-kafe tadi untuk bersenang-senang. Bab ini merencanakan satu hari kerja. Seorang teknisi harus memeriksa peralatan di dua puluh
+      puskesmas di Bandung dan kembali sebelum jam kerja berakhir. Apakah itu pekerjaan satu hari atau dua hari?
+
+      Ada dua hal baru. Putarannya lebih panjang daripada yang dapat ditangani dengan nyaman oleh kueri dari Bab 1, jadi kita menyerahkannya
+      kepada HiGHS, sebuah solver sumber terbuka. Selain itu, putaran terbaik bukan lagi keseluruhan jawaban, karena sehari juga berisi
+      kunjungan, istirahat, dan kemacetan.
+  - n: 2
+    en: "b355dfbe4f59"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/one-working-day.svg" alt="Sebuah mobil van melaju di jalan yang melewati lima puskesmas. Di bawahnya, satu hari digambar sebagai batang berisi berkendara, kunjungan, dan istirahat. Batang itu mulai pukul setengah delapan dan melewati garis pukul empat sore." width="100%">
+      <figcaption>Satu hari terdiri atas berkendara (gelap), kunjungan (hijau), dan istirahat. Pertanyaannya, apakah semuanya selesai sebelum garis putus-putus.</figcaption>
+      </figure>
+  - n: 3
+    en: "d325122257ba"
+    id: |-
+      **Tujuan pembelajaran.** Di akhir bab ini Anda akan mampu:
+
+      - menyiapkan titik fasilitas kesehatan dari data terbuka, dan menyebutkan apa yang tidak ada di dalamnya;
+      - menjelaskan mengapa kueri SQL eksak tidak lagi praktis pada sekitar dua puluh perhentian;
+      - menyelesaikan rute yang lebih besar secara eksak dengan HiGHS, melalui SciPy, dan memeriksa solver itu terhadap hasil yang Anda
+        percayai;
+      - mengubah rute menjadi jadwal;
+      - membedakan jawaban yang berasal dari data dan jawaban yang berasal dari asumsi Anda.
+  - n: 4
+    en: "d98d92ea823d"
+    id: |-
+      ## 1. Persiapan
+
+      Sel ini terhubung ke basis data dari bab-bab sebelumnya dan memeriksa bahwa tabel-tabelnya ada di sana.
+  - n: 6
+    en: "f308d8a7f3ba"
+    id: |-
+      ## 2. Menemukan puskesmas
+
+      [healthsites.io](https://healthsites.io/) mengumpulkan fasilitas kesehatan dari OpenStreetMap dan menerbitkannya per negara.
+      `sample-data/puskesmas.csv` memuat setiap lokasi di wilayah kita yang namanya mengandung "puskesmas" (ledger L25). Pemilihannya menurut
+      nama karena tag-nya tidak dapat diandalkan. Lihat bagaimana jenis tempat yang sama diklasifikasikan:
+  - n: 8
+    en: "dff3ef2a7e10"
+    id: |-
+      Data terbuka perlu diperiksa sebelum masuk ke dalam rencana. Sel berikutnya memuat lokasi-lokasi itu dan mendaftar baris yang
+      menimbulkan pertanyaan: tidak memiliki nama sendiri, tidak lagi dipakai, atau namanya muncul lebih dari sekali. Kecamatannya berasal
+      dari Bab 1.
+  - n: 10
+    en: "29d25a4e21ce"
+    id: |-
+      Dua lokasi hanya bernama "Puskesmas", sehingga tidak ada yang tahu ke mana teknisi harus dikirim. Sarijadi ditandai tidak lagi dipakai.
+      Dago, Padasuka, dan Pasirkaliki muncul dua kali. Kedua entri Dago adalah tempat yang sama, yang dipetakan dua kali. Dua nama lainnya
+      masing-masing dimiliki satu puskesmas di Kota Bandung dan satu puskesmas lain di Kota Cimahi.
+
+      Jadi aturannya: berada di dalam Kota Bandung, memiliki nama sendiri, masih dipakai, dan untuk nama yang berulang, ambil entri yang
+      terakhir disunting. Kueri yang sama menghubungkan setiap puskesmas ke simpul jaringan terdekatnya, seperti di Bab 2. Kueri itu juga
+      menghapus `UPT` dan `UPTD` dari namanya, singkatan untuk unit pelaksana teknis milik pemerintah daerah.
+  - n: 12
+    en: "7b1eb12e56fc"
+    id: |-
+      **Ini bukan daftar resmi.** Dinas kesehatan kota mencatat 80 puskesmas pada 2021, dengan sedikitnya satu di setiap kecamatan (ledger
+      L26). Dengan nama yang jelas, file kita memuat kurang dari setengahnya. Itu cukup untuk berlatih, tetapi tidak cukup untuk merencanakan
+      pemeliharaan yang sebenarnya. Jika Anda mengetahui puskesmas yang belum ada, tambahkan ke OpenStreetMap: teknisi berikutnya akan
+      senang.
+
+      ## 3. Perintah kerja
+
+      Daftar teknisi memuat dua puluh puskesmas. Putarannya dimulai dan berakhir di Puskesmas Balai Kota Bandung, yang juga dikunjungi.
+      Sembilan belas lainnya diundi dengan `md5()`, seperti di Bab 4.
+
+      Bab 4 juga mengajarkan agar kita tidak memercayai satu kumpulan saja. Jadi kita mengundi seratus perintah kerja. Nomor 1 adalah hari
+      yang kita rencanakan, dan yang lain akan menunjukkan apakah hari itu merupakan hari yang umum.
+  - n: 15
+    en: "1191b39a3f80"
+    id: |-
+      Sekarang biayanya. Satu matriks memuat rute tercepat antara semua puskesmas, pada kecepatan yang diasumsikan di Bab 2, dan setiap
+      perintah kerja mengambil bagiannya. Kita merencanakan menurut waktu, karena pertanyaannya tentang jam.
+  - n: 17
+    en: "11f9b1e8a10b"
+    id: |-
+      ## 4. Mengapa tidak memakai kueri SQL lagi?
+
+      Kueri dari Bab 1 mempertahankan satu rute untuk setiap himpunan perhentian yang sudah dikunjungi dan setiap perhentian terakhir. Rumus di sel
+      berikutnya menghitung banyaknya.
+  - n: 19
+    en: "bdb696709b3a"
+    id: |-
+      Satu perhentian tambahan membuat pekerjaannya lebih dari dua kali lipat. Untuk dua puluh perhentian kita, kueri itu masih selesai: di
+      komputer kami butuh satu setengah menit (ledger L27). Namun kita ingin meminta ratusan rute, dan untuk semua puskesmas sekaligus
+      tabelnya akan membutuhkan miliaran baris.
+
+      ## 5. Serahkan kepada solver
+
+      ### Nyatakan apa itu rute
+
+      HiGHS tidak tahu apa itu rute. HiGHS mencari angka-angka yang membuat sebuah jumlah sekecil mungkin sambil mematuhi daftar **aturan**,
+      dan dapat menjaga agar angka-angka itu bulat (ledger L28). Jadi kita harus menyatakan keinginan kita dalam bahasa itu.
+
+      Untuk setiap pasang perhentian ada satu pilihan: apakah kita berkendara dari `i` ke `j`? Nilainya 1 untuk ya dan 0 untuk tidak. Jumlah
+      yang harus dibuat kecil adalah waktu semua perjalanan yang dipilih. Dua aturan sudah jelas:
+
+      - Anda meninggalkan setiap perhentian tepat satu kali;
+      - Anda tiba di setiap perhentian tepat satu kali.
+
+      Itu belum cukup. Solver dapat menjawab dengan beberapa putaran kecil, karena setiap perhentian di dalamnya ditinggalkan satu kali dan
+      didatangi satu kali. Jadi kita melihat jawabannya. Jika ada putaran kecil yang tidak memuat titik awal, kita menambahkan aturan
+      untuknya: **Anda juga harus meninggalkan kelompok perhentian ini**. Lalu kita menyelesaikannya lagi, dan mengulang sampai tersisa satu
+      putaran.
+  - n: 20
+    en: "c7010d01683d"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/one-loop-not-many.svg" alt="Kiri: delapan perhentian terhubung menjadi tiga putaran kecil yang terpisah. Tengah: garis putus-putus mengelilingi satu putaran kecil, dan sebuah panah keluar darinya. Kanan: satu putaran melalui kedelapan perhentian." width="100%">
+      <figcaption>Mula-mula solver menjawab dengan putaran-putaran kecil. Sebuah aturan menyatakan bahwa kelompok itu harus ditinggalkan lagi, dan pada akhirnya tersisa satu putaran.</figcaption>
+      </figure>
+  - n: 21
+    en: "cfc958212a53"
+    id: |-
+      Kita hanya menambahkan sedikit dari semua aturan yang mungkin. Mengapa putaran akhirnya tetap yang terbaik? Setiap aturan berlaku untuk
+      setiap rute yang sah, jadi tidak ada rute yang pernah tersingkir. Setiap kali, solver mengembalikan jawaban termurah yang mematuhi
+      aturan sejauh itu, dan biaya jawaban itu tidak mungkin melebihi biaya rute terbaik. Ketika jawabannya sendiri sudah berupa rute, tidak
+      ada yang dapat mengalahkannya.
+
+      Pendekatan ini sudah berusia tujuh puluh tahun. George Dantzig, Ray Fulkerson, dan Selmer Johnson menyelesaikan rute 49 kota pada 1954
+      dengan memulai dari sedikit aturan dan menambahkan yang lain saat dibutuhkan (ledger L29).
+
+      Kita memberi fungsi ini satu kemampuan lagi untuk bagian 7: sebuah rute boleh melewatkan perhentian. Pilihan "dari `i` ke `i`" tidak
+      berbiaya dan berarti "jangan singgah di perhentian `i`". Satu aturan lagi menyatakan berapa perhentian yang dilewatkan, yang untuk
+      sekarang tidak ada.
+  - n: 23
+    en: "cf26ddc8df1c"
+    id: |-
+      **Satu hal kecil yang penting.** Secara bawaan, solver berhenti ketika jawabannya terbukti berada dalam 0,01% dari yang terbaik (ledger
+      L28). Itu cukup untuk sebagian besar pekerjaan. Kita mengatur `mip_rel_gap` ke 0, karena "eksak" seharusnya benar-benar eksak.
+
+      ### Periksa lebih dulu
+
+      Alat baru mendapat ujian dengan jawaban yang sudah diketahui. Kueri SQL di Bab 2 menemukan rute tercepat eksak melalui lima belas kafe.
+  - n: 25
+    en: "5e508afd3df6"
+    id: |-
+      Rute yang sama dari dua metode yang sangat berbeda. Sekarang kedua puluh puskesmas.
+  - n: 27
+    en: "734d40c8cba9"
+    id: |-
+      Baca baris-barisnya dari atas ke bawah. Jawaban pertama adalah yang termurah dan tidak berguna, karena terpecah menjadi
+      putaran-putaran kecil. Dengan aturan baru, jawabannya menjadi lebih mahal, sampai tersisa satu putaran. Kueri SQL menemukan putaran yang
+      sama (ledger L27).
+
+      Bagaimana dengan semua puskesmas sekaligus, kasus dengan miliaran rute?
+  - n: 29
+    en: "7d5ac56e81a7"
+    id: |-
+      Kedua metode itu berbeda jenisnya. Kueri SQL mempertahankan setiap rute yang masih mungkin menjadi yang terbaik, dan banyaknya meledak.
+      Solver membuktikan untuk kelompok-kelompok besar rute sekaligus bahwa rute-rute itu tidak mungkin yang terbaik. Konsekuensinya, Anda
+      tidak dapat mengetahui sejak awal berapa lama pembuktian itu berlangsung. Beberapa persoalan berukuran sama jauh lebih sulit daripada yang lain.
+
+      ## 6. Jadwal
+
+      Sekarang harinya sendiri. Kita membutuhkan tiga angka yang tidak ada di peta mana pun:
+
+      - **Jam kerja.** Kita memakai jam kerja instansi pemerintah Indonesia: lima hari dan 37,5 jam seminggu, mulai pukul 07.30, dengan
+        istirahat 60 menit (ledger L30). Itu berarti 7,5 jam kerja sehari, sehingga hari berakhir pukul 16.00.
+      - **Istirahat.** Teknisi beristirahat setelah kunjungan pertama yang selesai pukul 12.00 atau sesudahnya.
+      - **Kunjungan.** Kita mengasumsikan **15 menit** di setiap puskesmas, untuk parkir, menemukan peralatannya, memeriksanya, dan
+        mencatatnya. Ini tebakan, dan bagian 7 membedahnya.
+
+      Sebuah rute memiliki dua arah, dan Bab 4 menunjukkan bahwa arah yang salah itu mahal. Putaran eksak sudah muncul dalam arahnya yang
+      lebih baik, karena solver mengetahui biaya setiap perjalanan ke kedua arah.
+  - n: 31
+    en: "d3988e664d25"
+    id: |-
+      Nyaris saja. Putaran terbaik yang mungkin masih kelebihan beberapa menit, dan itu tanpa kemacetan sama sekali.
+
+      Peta berikut menunjukkan putarannya di sepanjang jalan, digambar dengan `pgr_dijkstraVia` seperti di Bab 2. Nomornya sekarang menyatakan
+      urutan kunjungan, yaitu kolom pertama jadwal.
+  - n: 33
+    en: "eacf1e46b026"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Ikuti nomornya. Perhentian mana yang membuat putaran ini panjang? Jika Anda boleh melewatkan satu, yang
+      mana? Bagian berikutnya menghitungnya.
+  - n: 34
+    en: "e2143f2b9e08"
+    id: |-
+      ## 7. Apakah cukup?
+
+      ### Apakah ini perintah kerja yang umum?
+
+      Kita menyelesaikan keseratus perintah kerja dan menghitung berapa banyak yang cukup dalam sehari dengan 15 menit per kunjungan.
+  - n: 36
+    en: "e72b7e03d70f"
+    id: |-
+      Perintah kerja 1 biasa saja. Sebagian besar daftar berisi dua puluh puskesmas tidak cukup dalam sehari, bahkan tanpa kemacetan dan dengan
+      rute terbaik yang mungkin.
+
+      ### Berapa banyak yang cukup?
+
+      Jika dua puluh terlalu banyak, pertanyaan yang berguna adalah berapa banyak yang mungkin, dan yang mana yang ditunda ke hari lain. Di
+      sinilah fungsi itu boleh melewatkan perhentian. Untuk setiap banyaknya kunjungan, fungsi itu menemukan putaran tercepat, dan memilih
+      sendiri perhentiannya.
+
+      **Sel lambat**: kurang dari satu menit. Sel ini menyelesaikan lima belas persoalan yang lebih sulit.
+  - n: 38
+    en: "b1222a6119b6"
+    id: |-
+      Melewatkan perhentian yang tepat menghemat kunjungannya dan jalan memutar ke sana. Dengan satu perhentian lebih sedikit, teknisi
+      kembali tepat waktu.
+
+      Banyaknya kunjungan yang cukup bergantung pada dua tebakan: berapa lama satu kunjungan, dan seberapa lebih lambat lalu lintasnya
+      dibandingkan jalan kita yang kosong. Jika semua jalan melambat dengan faktor yang sama, setiap putaran menjadi lebih lama dengan faktor
+      itu. Jadi putaran terbaik tetap yang terbaik, dan kita cukup mengalikannya.
+  - n: 41
+    en: "c1144888f5fd"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Kedua puluhnya hanya cukup di tepi kiri, dengan kunjungan yang singkat. Dengan setengah jam per kunjungan,
+      satu hari memuat sekitar setengah daftar. Jadi jawaban untuk judul bab ini: **rencanakan dua hari**, kecuali jika kunjungannya sangat
+      singkat.
+
+      ### Seberapa berharga rute terbaik?
+
+      Apakah usaha menemukan rute eksak itu sepadan? Bandingkan dengan dua rencana yang lebih mudah untuk dua puluh perhentian yang sama:
+      selalu pergi ke perhentian terdekat berikutnya, dan putaran terbaik ke arah yang salah.
+  - n: 43
+    en: "16025a0469bb"
+    id: |-
+      Kolom terakhir membagi menit tambahan itu ke dua puluh kunjungan. Rute yang buruk merugikan sama besar dengan kunjungan yang dua menit
+      lebih lama. Keuntungan itu layak diambil, karena gratis. Namun tidak ada yang mengetahui lama kunjungan sampai ketelitian dua menit. Jadi
+      untuk pertanyaan "satu hari atau dua hari?", tebakan itu lebih berpengaruh daripada solver.
+
+      ### Apakah rencana ini bertahan jika kecepatannya salah?
+
+      Kecepatan di Bab 2 adalah angka bulat yang kita karang sendiri. Mungkin kota yang sebenarnya lebih lambat, dan tidak merata: jalan utama
+      bisa macet sementara jalan-jalan kecil lengang. Apakah kita akan merencanakan putaran yang berbeda?
+
+      Kita dapat mengujinya. Sel berikutnya membuat dua puluh kota khayalan. Di setiap kota, setiap kelas jalan mendapat kecepatan acak antara
+      setengah dari asumsi kita dan seluruhnya. Untuk setiap kota, kita menghitung ulang semua rute, menemukan putaran terbaik eksak, dan
+      melihat seberapa lebih lama rencana kita di sana. Satu perintah kerja bisa saja kebetulan beruntung, jadi kita menguji rencana untuk
+      sepuluh perintah kerja pertama.
+
+      **Sel lambat**: sekitar satu menit.
+  - n: 45
+    en: "71d4299ba129"
+    id: |-
+      Inilah hasil paling berguna dari bab ini. **Urutan kunjungan tahan terhadap galat kecepatan yang besar, sedangkan panjang hari tidak.**
+      Waktu berkendara perintah kerja 1 berbeda lebih dari satu setengah jam di antara kota-kota ini. Sering kali putaran lain menjadi yang
+      terbaik. Meskipun demikian, putaran yang kita rencanakan dengan kecepatan karangan biasanya hanya sepersekian persen lebih lama daripada
+      putaran itu, dan paling buruk beberapa persen.
+
+      Jadi kedua hasil itu layak dipercaya dengan kadar berbeda. Urutan kunjungan dapat Anda bagikan hari ini. Sebelum berjanji akan kembali
+      pukul empat sore, pergilah ke lapangan dengan jam tangan.
+
+      Uji ini ada batasnya. Yang diperlambat adalah seluruh kelas jalan, bukan satu jembatan yang tertutup atau jalan-jalan di sekitar sebuah
+      sekolah pada tengah hari. Kemacetan di satu tempat dapat mengubah lebih banyak.
+  - n: 46
+    en: "400cb6238a4a"
+    id: |-
+      ### Coba sendiri
+
+      - Rencanakan perintah kerja 2. Apakah hasilnya lebih baik atau lebih buruk daripada nomor 1?
+      - Bagi kedua puluh perhentian menjadi dua hari. Ambil putaran sepuluh kunjungan dari `shorter`, dan temukan putaran terbaik melalui
+        perhentian yang dilewatkannya, lagi-lagi dengan perhentian 0 sebagai titik awal. Apakah kedua hari itu sama panjang? Bagaimana Anda
+        membuatnya lebih adil?
+      - Ukur sesuatu. Catat waktu beberapa perjalanan dan kunjungan nyata di kota Anda, pakai sebagai ganti tebakan kita, dan lihat apakah
+        jawabannya berubah.
+      - Tambahkan puskesmas yang belum ada ke OpenStreetMap.
+  - n: 47
+    en: "080f692134e9"
+    id: |-
+      ## Checkpoint
+
+      Sel ini berhenti dengan pesan kesalahan jika hasilnya tidak sesuai dengan yang diharapkan bab ini. Jika Anda mengubah perintah kerja atau
+      kecepatannya, baris-baris terakhir tidak akan cocok.
+  - n: 49
+    en: "605abf730d59"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Perbaikan |
+      |---|---|---|
+      | `relation "drive_seconds" does not exist` | Bab 2 belum dijalankan di basis data ini | Jalankan Bab 1 dan 2 lebih dulu |
+      | `could not create unique index "puskesmas_pkey"` | Dua tempat dalam data Anda sendiri berbagi satu simpul jaringan | Pertahankan salah satunya: perjalanan dari sebuah simpul ke simpul itu sendiri bukanlah perjalanan |
+      | `best_loop` berjalan bermenit-menit | Beberapa persoalan sulit dibuktikan, terutama jika perhentian boleh dilewatkan | Atur `mip_rel_gap` ke 0.01 untuk menerima jawaban dalam 1% dari yang terbaik |
+      | Putaran lain dengan waktu yang sama | Dua putaran dapat berbiaya sama | Keduanya benar. Bandingkan menitnya, bukan urutannya |
+      | Waktu berkendara sedikit berbeda dari halaman ini | Jalan lain, atau kecepatan lain di tabel `speed` | Wajar jika Anda mengubahnya di Bab 2 |
+  - n: 50
+    en: "ea1d80cf52dd"
+    id: |-
+      ## Selanjutnya
+
+      Seri ini selesai di sini. Anda sudah menjumpai teka-teki yang sama lima kali: semua rute dalam satu kueri SQL, jalan sebenarnya di
+      pgRouting, putaran yang dibentuk di GRASS, papan skor untuk tujuh metode, dan solver untuk satu hari kerja.
+
+      Langkah-langkahnya berlaku untuk kota mana pun yang jalannya sudah dipetakan. Ubah kotak batas di `sample-data/make_streets.py`, pilih
+      perhentian Anda sendiri, dan mulai lagi dari Bab 1. Pembacaan meteran, kunjungan sekolah, paket pangan, penakar hujan: masing-masing
+      adalah daftar tempat dan seseorang yang ingin sampai di rumah tepat waktu.

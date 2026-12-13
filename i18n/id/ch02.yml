@@ -1,0 +1,333 @@
+# Bab 2, edisi Bahasa Indonesia. Build: python tools/i18n.py build 2
+# Review: edit the `id` text; the English of each entry is in i18n/en/ch02.yml under the same n.
+# `en` is the sha1[:12] of the English block; build stops when it no longer matches.
+chapter: 2
+source: en/02-roads-pgrouting.ipynb
+comments:
+  "# before numpy is imported (ledger L3)": "# sebelum numpy diimpor (ledger L3)"
+  "# The repository root, whether the notebook runs from en/, id/ or the root itself": "# Root repositori, baik notebook dijalankan dari en/, id/, maupun dari root itu sendiri"
+  "\"\"\"A new session in the tutorial database. Used with `with`, it saves its changes when the block ends.\"\"\"": "\"\"\"Sesi baru di basis data tutorial. Jika dipakai dengan `with`, perubahannya disimpan saat blok berakhir.\"\"\""
+  "\"\"\"Run one query and return its rows as a table.\"\"\"": "\"\"\"Jalankan satu kueri dan kembalikan baris-barisnya sebagai tabel.\"\"\""
+  "-- a slip road (motorway_link) counts as its parent class": "-- jalan penghubung (motorway_link) dihitung sebagai kelas induknya"
+  "-- no oneway tag: look at junction; no junction tag: false": "-- tanpa tag oneway: lihat junction; tanpa tag junction: false"
+  "-- every point of every street, n = its place along the street": "-- setiap titik dari setiap jalan, n = urutannya di sepanjang jalan"
+  "-- streets meet here, or one ends here": "-- di sini jalan bertemu, atau sebuah jalan berakhir"
+  "-- from each node (a) to the next node (b) on the same street": "-- dari setiap simpul (a) ke simpul berikutnya (b) di jalan yang sama"
+  "-- a loop back to the same node leads nowhere": "-- lingkaran kembali ke simpul yang sama tidak menuju ke mana pun"
+  "#| fig-alt: \"Street map of Bandung in light grey with the one-way streets in green. One-way streets are dense in the centre around stops 0 and 3, and the main roads across the city show as long green lines.\"": "#| fig-alt: \"Peta jalan Bandung berwarna abu-abu muda dengan jalan satu arah berwarna hijau. Jalan satu arah rapat di pusat kota di sekitar perhentian 0 dan 3, dan jalan-jalan utama yang melintasi kota terlihat sebagai garis hijau panjang.\""
+  "\"\"\"The lines of a query that returns ST_AsBinary(geom) AS wkb, ready for matplotlib.\"\"\"": "\"\"\"Garis-garis dari kueri yang mengembalikan ST_AsBinary(geom) AS wkb, siap untuk matplotlib.\"\"\""
+  "\"\"\"Streets in light grey, the chosen stops as numbered dots (the start in green), and a 2 km scale bar.\n\n    The map frames the stops and the lines in `also`.\"\"\"": "\"\"\"Jalan abu-abu muda, perhentian terpilih sebagai titik bernomor (titik awal hijau), dan skala 2 km.\n\n    Bingkai peta mencakup perhentian dan garis-garis di `also`.\"\"\""
+  "#| fig-alt: \"Two street maps of the same two cafes, side by side. The route from the first to the second takes a much longer way round than the route back.\"": "#| fig-alt: \"Dua peta jalan dari dua kafe yang sama, berdampingan. Rute dari kafe pertama ke kafe kedua memutar jauh lebih panjang daripada rute pulangnya.\""
+  "\"\"\"The shortest route through the stops in this order, one line per leg.\"\"\"": "\"\"\"Rute terpendek melalui perhentian dalam urutan ini, satu garis per etape.\"\"\""
+  "\"\"\"The legs of a route, with an arrow halfway along each.\"\"\"": "\"\"\"Etape-etape sebuah rute, dengan panah di tengah masing-masing.\"\"\""
+  "\"\"\"The exact best loop from stop 0 by 'metres' or 'seconds': the query of Chapter 1 on road costs.\"\"\"": "\"\"\"Putaran terbaik eksak dari perhentian 0 menurut 'metres' atau 'seconds': kueri Bab 1 pada biaya jalan.\"\"\""
+  "\"\"\"Store a loop, turned so that it begins at stop 0.\"\"\"": "\"\"\"Simpan sebuah putaran, diputar agar dimulai di perhentian 0.\"\"\""
+  "-- whole metres: see below": "-- meter bulat: lihat di bawah"
+  "# In pgr_TSP the number 0 means \"any stop\", so our stops are 1 to 15 here": "# Di pgr_TSP angka 0 berarti \"perhentian mana pun\", jadi di sini perhentian kita bernomor 1 sampai 15"
+  "#| fig-alt: \"Histogram of the length of two hundred pgr_TSP loops in their better direction. They spread over several kilometres, and only a few come close to the exact best loop, marked by a line at the left edge.\"": "#| fig-alt: \"Histogram panjang dua ratus putaran pgr_TSP ke arahnya yang lebih baik. Panjangnya tersebar sampai beberapa kilometer, dan hanya sedikit yang mendekati putaran terbaik eksak, yang ditandai garis di tepi kiri.\""
+  "#| fig-alt: \"Map of the shortest loop by road through all fifteen cafes, drawn along the streets with an arrow on each leg. It circles the centre and has a long arm to stop 10 in the east.\"": "#| fig-alt: \"Peta putaran terpendek menurut jalan melalui kelima belas kafe, digambar sepanjang jalan dengan panah di setiap etape. Putaran ini mengitari pusat kota dan memiliki lengan panjang ke perhentian 10 di timur.\""
+  "# no road distance is below the straight line between the two nodes": "# tidak ada jarak jalan yang lebih pendek daripada garis lurus antara kedua simpulnya"
+  "# the scores agree with the exact query, and nothing beats it": "# nilainya sama dengan kueri eksak, dan tidak ada yang mengalahkannya"
+  "# the author's results": "# hasil penulis"
+cells:
+  - n: 0
+    en: "738f2ba8739a"
+    id: |-
+      ---
+      title: "Bab 2: Jalan sebenarnya dengan pgRouting"
+      glance:
+        build: "jaringan jalan dengan aturan satu arah, biaya jalan antara setiap pasang kafe, dan putaran terbaik di jalan sebenarnya"
+        needs: "Bab 1 selesai, di basis data yang sama"
+        time: "kurang dari satu menit"
+        level: "sedikit SQL (join, GROUP BY, window function); baru mengenal analisis rute"
+      ---
+  - n: 1
+    en: "783e3a6a3074"
+    id: |-
+      # Bab 2: Jalan sebenarnya dengan pgRouting
+
+      Bab 1 menemukan putaran terpendek melalui lima belas kafe dalam garis lurus. Mobil mengikuti jalan, dan sebagian jalan hanya
+      boleh dilalui ke satu arah. Apakah urutan dari Bab 1 tetap baik di sana?
+
+      Bab ini mengubah jalan dari OpenStreetMap menjadi jaringan, mengukur jarak jalan antara setiap pasang kafe, dan menjalankan
+      kueri eksak dari Bab 1 pada biaya yang baru. Setelah itu bab ini meminta sebuah rute dari solver milik pgRouting sendiri,
+      `pgr_TSP`, dan mengukur seberapa jauh jawabannya dari yang terbaik.
+  - n: 2
+    en: "dc8a8f36ff7a"
+    id: |-
+      **Tujuan pembelajaran.** Di akhir bab ini Anda akan mampu:
+
+      - mengubah jalan menjadi jaringan dengan SQL: memotongnya di persimpangan, mempertahankan aturan satu arah, dan memberi
+        setiap ruas waktu tempuh;
+      - menjelaskan mengapa jaringan harus *terhubung kuat* sebelum rute dihitung pada jaringan tersebut;
+      - menghitung matriks biaya di jalan dengan `pgr_dijkstraCostMatrix`, dan menunjukkan bahwa perjalanan pergi dan pulang dapat
+        berbeda;
+      - memakai ulang satu kueri eksak untuk jarak dan untuk waktu;
+      - menjalankan `pgr_TSP`, menjelaskan apa yang tercakup dalam jaminannya, dan mendapat jawaban yang jauh lebih baik dengan
+        bertanya berkali-kali.
+  - n: 3
+    en: "b3d997bc077f"
+    id: |-
+      ## 1. Persiapan
+
+      Sel berikut terhubung ke basis data dari Bab 1 dan mendefinisikan fungsi bantu `query()` yang sama. Sel ini berhenti jika
+      tabel-tabel dari Bab 1 tidak ada.
+  - n: 5
+    en: "6f100ac5253e"
+    id: |-
+      ## 2. Dari jalan menjadi jaringan
+
+      ### Memuat jalan
+
+      `sample-data/streets.csv.gz` memuat jalan-jalan di Kota Bandung dan sedikit wilayah di sekelilingnya, dari OpenStreetMap
+      (ledger L8). Jalan yang tertutup untuk mobil tidak disertakan. Hal ini penting di sini: banyak *gang* di Bandung dipetakan
+      sebagai jalan tetapi ditandai `motorcar=no`, dan rute yang melewatinya tidak berguna bagi pengemudi mobil.
+
+      Di OpenStreetMap, jalan satu arah biasanya mengikuti arah garisnya digambar. Tiga jalan di file ini memiliki nilai `-1`, yang
+      berarti arah sebaliknya (ledger L9). Kueri membalik garis-garis itu, sehingga mulai dari sini setiap jalan satu arah berjalan
+      dari titik pertama ke titik terakhirnya.
+  - n: 7
+    en: "6b5b62660cbd"
+    id: |-
+      ### Memotong jalan di persimpangan
+
+      Ini masih berupa garis di peta, belum jaringan. Satu garis dapat melewati sepuluh jalan samping, dan tidak ada yang menyatakan
+      bahwa Anda boleh berbelok ke sana. Sebuah jaringan memiliki **simpul**, tempat Anda dapat memilih arah, dan **ruas jalan** di
+      antaranya.
+
+      OpenStreetMap memudahkan pemotongan ini. Di tempat dua jalan bertemu, keduanya memiliki satu titik bersama dengan posisi yang
+      persis sama. Di tempat satu jalan hanya melintas di atas jalan lain melalui jembatan, titik bersama itu tidak ada. Jadi simpul
+      adalah posisi yang dipakai lebih dari sekali, atau tempat sebuah jalan berakhir. Tidak diperlukan toleransi jarak maupun
+      pencarian garis yang berpotongan.
+  - n: 8
+    en: "0bfca8f983d5"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/cut-at-junctions.svg" alt="Kiri: jalan abu-abu dengan titik-titik gambarnya. Satu jalan memotong jalan lain di titik bersama, dan satu melintas di atas melalui jembatan. Kanan: jalan yang sama, dipotong menjadi ruas-ruas berwarna di antara simpul gelap, tanpa simpul di bawah jembatan." width="100%">
+      <figcaption>Kiri, jalan seperti yang digambar. Kanan, jaringannya: ada simpul di tempat jalan memiliki titik bersama, dan tidak ada simpul di tempat satu jalan melintas di atas jalan lain.</figcaption>
+      </figure>
+  - n: 9
+    en: "e9787491fc94"
+    id: |-
+      Kueri pertama mengurai setiap jalan menjadi titik-titiknya dan mempertahankan posisi yang merupakan simpul.
+  - n: 11
+    en: "6bf9e7ff0e44"
+    id: |-
+      Kueri kedua menyusuri setiap jalan dari simpul ke simpul. `lead()` melihat satu baris ke depan, sehingga setiap simpul
+      menemukan simpul berikutnya di jalannya, dan titik-titik di antara keduanya menjadi satu ruas jalan. Sebuah tabel kecil
+      menambahkan kecepatan untuk setiap kelas jalan.
+
+      **Kecepatannya adalah asumsi.** Nilainya berupa angka bulat yang dipilih untuk tutorial ini, bukan hasil pengukuran, dan tidak
+      memperhitungkan kemacetan, lampu lalu lintas, maupun antrean di persimpangan. Angka-angka itu membuat jalan lebar lebih cepat
+      daripada gang, dan itu cukup untuk membandingkan rute satu dengan yang lain. Ubahlah jika Anda memiliki angka yang lebih baik.
+  - n: 13
+    en: "955d7a752a60"
+    id: |-
+      ### Pertahankan bagian yang selalu memungkinkan Anda kembali
+
+      Beberapa ruas adalah jebakan. Sebuah jalan dapat menuju kawasan berpagar yang terputus dari bagian lain, atau sebuah jalan satu
+      arah dapat keluar dari tepi data unduhan tanpa jalan kembali. Jika sebuah kafe terhubung ke ruas seperti itu, sebagian
+      perjalanan tidak memiliki rute.
+
+      Sebuah jaringan disebut **terhubung kuat** (*strongly connected*) jika Anda dapat berkendara dari setiap simpul ke setiap simpul
+      lain dengan mematuhi jalan satu arah. `pgr_strongComponents` mengelompokkan simpul menurut sifat itu. Seperti semua fungsi
+      pgRouting, fungsi ini menerima kueri sebagai teks. Kueri itu mengembalikan ruas jalan dengan biaya untuk melaluinya searah garis
+      (`cost`) dan berlawanan arah (`reverse_cost`), dan biaya negatif berarti arah itu tidak ada (ledger L10).
+  - n: 15
+    en: "794469d6aca7"
+    id: |-
+      Satu kelompok memuat hampir semuanya, dan kelompok lain hanya serpihan. Sel berikutnya mempertahankan kelompok besar itu sebagai
+      tabel akhir `node` dan `road`.
+
+      Sel itu juga mendefinisikan dua view, `drive_metres` dan `drive_seconds`. Masing-masing memiliki kolom yang dibutuhkan pgRouting,
+      sehingga setiap kueri berikutnya dapat menyatakan dengan singkat biaya mana yang dipakai.
+  - n: 18
+    en: "678f6b795520"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Ada dua hal yang berwarna hijau. Jalan-jalan di pusat kota, di sekitar perhentian 0 dan 3, adalah
+      jalan satu arah dalam arti sehari-hari. Garis-garis panjang yang melintasi kota adalah jalan utama dengan pembatas tengah, yang
+      di OpenStreetMap digambar sebagai dua jalan satu arah yang berdampingan (ledger L9). Anda tidak dapat berputar balik di
+      sembarang tempat di jalan itu, sehingga jalan itu pun membuat Anda memutar.
+
+      ## 3. Menempatkan kafe di jaringan
+
+      Rute berjalan dari simpul ke simpul, jadi setiap kafe membutuhkan satu simpul. Kueri mengambil yang terdekat. Operator `<->` di
+      `ORDER BY` membuat indeks spasial dapat menemukannya tanpa mengukur jarak ke setiap simpul.
+  - n: 20
+    en: "90e8604590eb"
+    id: |-
+      Setiap kafe memiliki simpulnya sendiri, paling jauh dalam jarak jalan kaki yang pendek. Jadi perjalanan di bawah ini berlangsung
+      antara persimpangan di dekat kafe, bukan antara pintu-pintunya. Untuk rute sepanjang ini, galatnya kecil.
+
+      ## 4. Berapa biaya setiap perjalanan?
+
+      `pgr_dijkstraCostMatrix` menemukan rute termurah antara setiap pasang dalam daftar simpul dan hanya mengembalikan biayanya.
+      Namanya berasal dari Edsger Dijkstra, penemu algoritme yang dipakainya (ledger L10). Kita menjalankannya dua kali, sekali untuk
+      rute terpendek dan sekali untuk rute tercepat, dan menyimpan kedua biaya di `road_leg`. Bentuk tabelnya sama dengan `leg` di Bab
+      1: satu baris menyatakan biaya untuk pergi dari perhentian `i` ke perhentian `j`.
+  - n: 22
+    en: "71062c8750ee"
+    id: |-
+      Tiga kolom terakhir membagi jarak jalan dengan jarak garis lurus. Mediannya menyatakan berapa kali lebih panjang perjalanan yang
+      umum di jalan. Nilai terbesarnya milik dua perhentian yang berdekatan tetapi sulit dicapai satu dari yang lain.
+
+      ### Pergi tidak sama dengan pulang
+
+      Di Bab 1, biaya kedua arah sebuah etape sama. Kueri berikutnya men-join `road_leg` dengan dirinya sendiri, dengan `i` dan `j`
+      ditukar, dan mendaftar pasangan yang kedua arahnya paling berbeda.
+  - n: 24
+    en: "d60d2f3d10b6"
+    id: |-
+      Matriks itu memuat biaya, tetapi tidak memuat rutenya. `pgr_dijkstraVia` mengembalikan ruas-ruas jalan dari rute melalui daftar
+      simpul, secara berurutan (ledger L10). Fungsi di bawah meminta sebuah rute darinya dan menggabungkan ruas-ruas jalan setiap etape
+      menjadi satu garis. Ruas jalan yang dilalui berlawanan dengan arah gambarnya harus dibalik lebih dulu. Gambar berikut menunjukkan
+      pasangan pertama di tabel, untuk kedua arah.
+  - n: 26
+    en: "f4c9ed73440a"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Sebuah putaran memakai lima belas perjalanan seperti itu, dan masing-masing memiliki
+      arah. Jadi di jalan, sebuah putaran memiliki dua biaya, satu untuk setiap arah. Metode yang mengabaikan arah dapat menemukan
+      putaran yang baik lalu menjalaninya ke arah yang salah.
+
+      ## 5. Rute eksak di jalan
+
+      Tidak ada bagian dari metode Bab 1 yang mengharuskan biaya kedua arah sama. Metode itu memperpanjang rute satu etape demi satu
+      etape, selalu dari perhentian terakhir ke yang berikutnya, dan mencari biaya etape itu untuk arah tersebut. Jadi kuerinya tidak
+      perlu diubah. Hanya baris-baris pertamanya yang baru: baris itu mendefinisikan `leg` dari biaya jalan, sehingga tabel `leg` dari
+      Bab 1 tidak terlihat di dalam kueri ini. Kolomnya sekarang bernama `cost`, karena isinya dapat berupa meter atau detik.
+  - n: 28
+    en: "77ba382d1305"
+    id: |-
+      Itulah putaran-putaran terbaik yang mungkin di jaringan ini. Menitnya hanya waktu berkendara, pada kecepatan yang diasumsikan dan
+      tanpa kemacetan.
+
+      Untuk membandingkan rute, tabel `road_tour` menyimpan setiap urutan kunjungan dengan sebuah nama. Satu kueri lalu menilai
+      semuanya, ke kedua arah. Untuk arah mundur, urutannya tidak perlu dibalik: kueri cukup menukar `i` dan `j` ketika mencari setiap
+      etape.
+  - n: 30
+    en: "ac04e0d5e5a8"
+    id: |-
+      Baca lebih dulu baris putaran garis lurus. Ke satu arah, putaran itu hampir sama dengan putaran jalan yang terbaik: hanya
+      perhentian 8 dan 11 yang bertukar tempat. Ke arah sebaliknya, putaran itu jelas lebih panjang. Bab 1 tidak dapat membedakan
+      keduanya, karena dalam garis lurus panjangnya sama. Putaran-putaran eksak juga memiliki arah yang buruk.
+
+      Putaran terpendek dan putaran tercepat juga merupakan rute yang berbeda. Masing-masing menang di kolomnya sendiri dan sedikit
+      kalah di kolom lainnya.
+  - n: 31
+    en: "0de5e5b588e0"
+    id: |-
+      ## 6. Rute dari `pgr_TSP`
+
+      pgRouting memiliki solver sendiri. `pgr_TSP` tidak mencari putaran terbaik. Fungsi ini membangun putaran yang baik dengan cepat,
+      dan itulah yang Anda butuhkan ketika perhentiannya terlalu banyak untuk kueri eksak.
+
+      **Apa yang dijanjikannya.** Menurut dokumentasinya, rutenya paling buruk dua kali sepanjang yang terbaik, jika biaya kedua arah
+      sama, setiap pasang memiliki biaya, dan tidak ada jalan memutar yang lebih murah daripada perjalanan langsung (ledger L11). Biaya
+      satu arah kita melanggar syarat pertama. Karena itu dokumentasinya menyarankan matriks biaya yang dibuat dengan
+      `directed => false`, yang mengabaikan aturan satu arah. Janji itu lalu berlaku untuk kota yang disederhanakan tersebut, bukan untuk
+      kota yang sebenarnya. Jadi kita meminta `pgr_TSP` menyelesaikan persoalan yang disederhanakan, lalu menilai jawabannya dengan biaya
+      sebenarnya.
+  - n: 33
+    en: "d13613c37da5"
+    id: |-
+      Panjang yang dilaporkan `pgr_TSP` berlaku untuk kota tanpa aturan satu arah. Itu bukan jarak yang dapat Anda tempuh, dan di sini
+      bahkan lebih pendek daripada putaran jalan terbaik yang mungkin. Tabel memuat biaya sebenarnya dari putaran yang sama.
+
+      **Mengapa meter bulat?** Beberapa kafe terletak tepat di rute terpendek antara dua kafe lain, sehingga beberapa jumlah biaya sama
+      besar. Komputer membulatkan jumlah semacam itu dengan sedikit perbedaan, jauh di belakang koma. Dalam uji kami, perbedaan itu
+      cukup untuk mengubah jawaban `pgr_TSP` sebesar beberapa kilometer (ledger L12). Pembulatan ke meter menghilangkan perbedaan yang
+      tidak berarti.
+
+      ### Satu jawaban ibarat selembar lotre
+
+      Dokumentasinya memperingatkan bahwa hasilnya berubah menurut urutan masukan (ledger L11). Kita dapat melihat seberapa besar.
+      Metode ini menghubungkan perhentian menjadi sebuah pohon, mulai dari perhentian pertama, lalu berjalan mengelilingi pohon itu
+      (ledger L13). Cabang mana yang lebih dulu ditelusuri tidak ada hubungannya dengan Bandung. Hal itu bergantung pada cara perhentian
+      kebetulan diberi nomor.
+  - n: 34
+    en: "701fba9bc9c6"
+    id: |-
+      <figure class="drawing">
+      <img src="../assets/figures/one-tree-two-tours.svg" alt="Kiri: enam perhentian yang dihubungkan oleh sebuah pohon. Tengah dan kanan: dua putaran yang mengikuti pohon itu dalam urutan berbeda. Batang di bawah putaran kedua lebih pendek." width="100%">
+      <figcaption>Satu pohon dan dua cara mengelilinginya. Setiap putaran mengunjungi perhentian sesuai urutan penelusurannya, dan panjangnya berbeda.</figcaption>
+      </figure>
+  - n: 35
+    en: "44bed34ccb60"
+    id: |-
+      Jadi beri nomor yang berbeda pada perhentian yang sama dan bertanyalah lagi, dua ratus kali. Tabel `shuffle` memuat dua ratus
+      penomoran. Tabel itu mengurutkan perhentian menurut `md5()`, yang mengacak teks dengan cara yang tetap, sehingga Anda memakai
+      penomoran yang sama dengan halaman ini. Satu kueri lalu meminta semua rutenya dan menilainya dengan biaya sebenarnya, ke kedua
+      arah.
+  - n: 38
+    en: "b049ead54d35"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Semua jawaban ini berasal dari satu metode, satu kota, dan satu kumpulan kafe. Hanya penomorannya
+      yang berubah. Satu jawaban dapat jatuh di mana saja dalam rentang ini, dan tidak ada petunjuk di dalamnya tentang di mana
+      letaknya. Namun bertanya itu murah, dan di antara dua ratus jawaban terdapat putaran terbaik itu sendiri.
+
+      Apakah itu keberuntungan? Kami mengulang percobaan ini dengan lima puluh kumpulan berbeda yang masing-masing berisi dua ratus
+      penomoran. Putaran eksak ada di antara jawaban pada 43 kumpulan, dan pada tujuh kumpulan lainnya jawaban terbaiknya paling banyak
+      0,41% lebih panjang (ledger L12). Tanpa kueri eksak, kami tidak dapat mengatakannya, karena jawaban hampiran tidak menunjukkan
+      seberapa baik dirinya.
+
+      Ini layak diingat untuk persoalan yang lebih besar, ketika kueri eksak tidak lagi selesai: tanyai metode hampiran berkali-kali,
+      nilai setiap jawaban dengan biaya sebenarnya, dan pilih yang terbaik.
+  - n: 39
+    en: "9f0b450ac7dd"
+    id: |-
+      ## 7. Putaran yang sama, ke arah sebaliknya
+
+      Sekarang semua rute ada di tabel. `over_best_pct` menyatakan berapa persen setiap rute, ke arahnya yang lebih baik, lebih panjang
+      daripada putaran terpendek eksak. `wrong_way_pct` menyatakan berapa persen putaran yang sama bertambah panjang jika Anda
+      menjalaninya ke arah sebaliknya.
+  - n: 41
+    en: "87456a690fb2"
+    id: |-
+      **Lihat dulu sebelum lanjut.** Kolom terakhir menunjukkan apa yang tidak dapat ditunjukkan oleh garis lurus di Bab 1. Untuk
+      sebagian besar rute ini, membalik arah menambah beberapa persen, jauh lebih besar daripada selisih antara putaran garis lurus dan
+      putaran eksak. Memeriksa kedua arah hanya membutuhkan satu join tambahan, jadi tidak ada alasan untuk melewatkannya.
+
+      Tabel ini juga menyimpan kejutan. Di jalan-jalan ini, putaran garis lurus yang dijalani ke arah yang benar mengalahkan jawaban
+      tunggal `pgr_TSP`, padahal putaran itu tidak tahu apa-apa tentang jalan. Putaran itu adalah jawaban *eksak* untuk persoalan yang
+      disederhanakan, sedangkan `pgr_TSP` memberi jawaban hampiran untuk persoalan yang lebih baik.
+
+      Satu kumpulan lima belas kafe tidak menyatakan apa pun tentang metode mana yang secara umum lebih baik. Bab 4 membahas pertanyaan
+      itu.
+
+      Terakhir, putaran terbaik di peta, dengan panah untuk arahnya.
+  - n: 43
+    en: "360cce44b3e4"
+    id: |-
+      ### Coba sendiri
+
+      - Bagian 6 memakai meter. Buat juga `two_way_leg` dari `drive_seconds`, dan mintalah yang tercepat dari lima belas rute. Seberapa
+        dekat hasilnya dengan putaran tercepat eksak?
+      - Ubah satu kecepatan di bagian 2, misalnya 20 km/jam untuk jalan `residential`, lalu jalankan notebook lagi. Mana dari kedua rute
+        eksak yang dapat berubah, dan mana yang tidak?
+      - Buka tabel `road` dan `road_leg` di QGIS melalui koneksi PostGIS, dan ikuti salah satu jalan memutar itu jalan demi jalan.
+  - n: 44
+    en: "f1c35d5b98b5"
+    id: |-
+      ## Checkpoint
+
+      Sel ini berhenti dengan pesan kesalahan jika hasilnya tidak sesuai dengan yang diharapkan bab ini. Jika Anda mengubah kecepatan
+      atau data jalannya, baris-baris terakhir tidak akan cocok.
+  - n: 46
+    en: "985cf311a200"
+    id: |-
+      ## Pemecahan masalah
+
+      | Gejala | Penyebab | Perbaikan |
+      |---|---|---|
+      | `relation "tour" does not exist` | Bab 1 belum dijalankan di basis data ini | Jalankan Bab 1 lebih dulu, dengan `config.yml` yang sama |
+      | `function pgr_strongcomponents(unknown) does not exist` | pgRouting belum diaktifkan di basis data ini | Jalankan sel pertama Bab 1, yang membuat ekstensinya |
+      | `road_leg` memiliki kurang dari 210 baris | Dua kafe berbagi satu simpul, atau sebuah perhentian berada di ruas yang terputus | Jalankan lagi bagian 2 sampai selesai, lalu bagian 3 |
+      | `pgr_TSP` mulai di perhentian yang tidak Anda minta | Titik awalnya diisi 0, yang berarti "perhentian mana pun" | Beri nomor perhentian mulai dari 1 |
+      | Angkanya berbeda dari halaman ini | Anda membuat file jalan baru, dan OpenStreetMap sudah berubah sejak itu | Wajar. Pakai file di repositori untuk mengulang halaman ini |
+  - n: 47
+    en: "4b7d26ad3098"
+    id: |-
+      ## Selanjutnya
+
+      Tabel `node`, `road`, `stop_node`, `road_leg`, dan `road_tour` tetap ada di basis data. [Bab 3](03-grass-network.ipynb) membawa
+      jalan yang sama ke GRASS dan menyelesaikan rute yang sama dengan `v.net.salesman`, yang dapat langsung memakai biaya satu arah.
