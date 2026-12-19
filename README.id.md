@@ -1,5 +1,10 @@
 # Traveling Salesman Problem
 
+<!-- working-repo -->
+> Ini adalah repositori kerja. Versi terbitnya dirender di <https://osgeo.id/traveling-salesman-problem/id/> dari
+> sumber di <https://github.com/osgeoid/traveling-salesman-problem>, tempat issue dan pull request diajukan.
+<!-- /working-repo -->
+
 Tutorial dari [OSGeo Indonesia](https://osgeo.id/). English: [README.md](README.md).
 
 **Baca di [osgeo.id/traveling-salesman-problem](https://osgeo.id/traveling-salesman-problem/)**, dalam bahasa Indonesia atau bahasa Inggris.

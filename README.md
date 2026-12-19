@@ -1,5 +1,11 @@
 # The Traveling Salesman Problem
 
+<!-- working-repo -->
+> This is the working repository. The published version is rendered at
+> <https://osgeo.id/traveling-salesman-problem/en/> from the source at
+> <https://github.com/osgeoid/traveling-salesman-problem>, where issues and pull requests go.
+<!-- /working-repo -->
+
 A tutorial by [OSGeo Indonesia](https://osgeo.id/). Bahasa Indonesia: [README.id.md](README.id.md).
 
 **Read it at [osgeo.id/traveling-salesman-problem](https://osgeo.id/traveling-salesman-problem/)**, in English or Bahasa Indonesia.
